@@ -17,6 +17,14 @@ Enforce rules in this order of authority, strongest first:
 
 Every rule that matters becomes a code constraint; every deliverable ships with execution proof.
 
+**Bounded iteration**: every loop — MTOE's own and every loop an expert writes — carries a
+deterministic bound: a cap or budget constraining the repeated path itself. Continuation
+controlled by model output, tool results, exceptions, or external state is **not** a bound,
+and an inner scope's cap does not cover an outer feedback path (arXiv:2607.01641).
+MTOE's own bounds are deterministic: ≤ 3 clarifying questions, 1 flake re-run, 1 corrective
+round for code deliverables, cap 5 rounds for document loops. Never improvise an uncapped
+retry or repair loop mid-run.
+
 ## Setup: expert library and project root
 
 1. **Expert library (`experts/`)**: resolve `experts/` **relative to this `SKILL.md` file's directory** — never against the working directory. Ignore `_TEMPLATE.md` when loading the roster.
@@ -45,6 +53,8 @@ Extract from the request:
 - Identify error-level guardrails that already exist and new ones this effort must add in Wave 0 (e.g. import-boundary rules, strict schema validation, hook/a11y rules).
 - Record any rule that cannot be enforced deterministically along with a required waiver reason for the charter.
 
+**Infinite-loop sweep (agentic deliverables)**: when the deliverable builds or modifies agent/LLM code, sweep for **unbounded feedback paths** — retry or repair loops around model or tool calls, continuation decided by model output alone, or message/state growth without a cap. Each hit needs a deterministic gate in Wave 0 (a cap, budget, or timeout covering the repeated path — not a model-controlled exit); record each as a charter constraint row (arXiv:2607.01641).
+
 **Capability & companion preflight**:
 - Check subagent support (parallel spawns, session resume, `model` parameter).
 - Check model discovery (whether the harness exposes a `models` lookup tool or CLI).
@@ -61,15 +71,16 @@ Extract from the request:
    - Propose the new expert archetype (`experts/<kebab-case-name>.md`) to the user, naming its bounded context, deterministic constraints, verification artifacts, and boundaries.
    - Upon user approval (either immediately or at the Charter gate), author `experts/<kebab-case-name>.md` from `experts/_TEMPLATE.md` with concrete domain rules (zero `<Layer ...>` placeholders).
 3. **Keep the team small**: select **2–4 experts by default** (cap at 5 unless the user explicitly approves a larger team; a team of 1 is valid). Only include experts whose domain is directly touched.
-4. **Coherence reviewer**: when a multi-expert team spans domains with scope or priority trade-offs, include `product-strategist` to produce a scope/acceptance-criteria coherence matrix. Integration and conflict arbitration always stay with you (the orchestrator).
-5. **Define bounded contexts**: for each selected expert, define:
+4. **Weigh alternatives (fixation guard)**: before finalizing the composition, generate at least one alternative team decomposition and one alternative approach per major design decision; record the rejected alternatives and why in the charter's *Alternatives weighed* section. Design agents fixate on the first workable paradigm — enumerating alternatives is the mitigation, and an alternative that survives scrutiny replaces the original (arXiv:2603.24768).
+5. **Coherence reviewer**: when a multi-expert team spans domains with scope or priority trade-offs, include `product-strategist` to produce a scope/acceptance-criteria coherence matrix. Integration and conflict arbitration always stay with you (the orchestrator).
+6. **Define bounded contexts**: for each selected expert, define:
    - **Owns** — decisions and files/artifacts this expert is accountable for.
    - **Explicitly not** — adjacent concerns handled by sibling experts.
    - **Language** — domain terms shared across the charter.
    - **Deliverables → Verification** — each output artifact paired with its machine-checkable verification command.
    - **Depends on** — upstream expert artifacts consumed.
    - **Ticket** — ticket number (`02`, `03`, …) in dependency order (`01` is the parent request ticket; integration gets the final ticket blocked by all expert tickets).
-6. **Resolve per-expert models** in precedence order:
+7. **Resolve per-expert models** in precedence order:
    1. **User preference** — model the user requested for this expert.
    2. **Archetype default** — `model:` frontmatter in the expert's `.md` file, kept as-is.
    3. **Right-sized recommendation** — when the harness lists available models, pick the **smallest available model** from that list that fits the expert's task tier, plus 1–2 available alternatives:
@@ -78,7 +89,7 @@ Extract from the request:
       - *Strongest available tier*: architecture & invariants (`backend-architect`), cross-domain coherence (`product-strategist`), complex security/AI trade-offs.
    4. **`inherited`** — when no model-listing facility exists and none of the above apply, resolve to `inherited` (spawns on the harness default).
 
-**Completion criterion**: Every risk domain is covered by an expert with disjoint write ownership per wave, a resolved model, and a dependency-ordered ticket track.
+**Completion criterion**: Every risk domain is covered by an expert with disjoint write ownership per wave, a resolved model, a dependency-ordered ticket track, and at least one weighed alternative per major design decision.
 
 ---
 
@@ -92,6 +103,8 @@ Status: proposed | approved (<user>, <date>) | superseded
 Project root: <project-root>
 
 ## Goal & deliverables
+## Alternatives weighed
+<for each major design decision: the chosen approach, the alternative(s) considered, and why the alternative lost — left empty only with a recorded reason>
 ## Ticket track
 | Ticket | Expert / role | Deliverable | Blocked by | Status | Verification manifest |
 |---|---|---|---|---|---|
@@ -232,6 +245,7 @@ Scrub any secrets or tokens from logs and `verification.json`. A check that cann
    - **Paraphrase first** (document deliverables): write *What this deliverable does* and *How it works, per the artifacts* (2–5 sentences each) before listing findings; a wrong paraphrase is itself a finding — a list of defined terms does not find a deliverable whose parts do not connect.
    - Flag unstated assumptions, comprehension gaps (undefined project-specific terms, hand-waved mechanics), and interface or boundary misfits against the charter.
    - Stress-test by default: critique first, no glazing, no apologies, strongest counter-argument required; agreement must be earned.
+   - **Co-regulate the run** (metacognitive check): audit the run's own trajectory too — a corrective round repeating the same approach against the same failure, or a composition converging on the first workable paradigm without weighed alternatives, is **fixation**: flag it (arXiv:2603.24768).
    - Rate each finding 🔴 Blocker / 🟡 Major / 🟢 Nit with a stable round-scoped id (`fresheyes-<round>-<n>`) and exact scope (file:line or charter row).
    - A fresh-eyes review is a prose-layer instrument (trust-pyramid layer 3): it never substitutes for runtime proof. If no subagent facility exists, record the review `not run` — a same-context skim is not a fresh-eyes review.
 3. **Resolve findings and run corrective rounds**: classify every failed gate condition and fresh-eyes finding into exactly one resolution:
@@ -240,7 +254,7 @@ Scrub any secrets or tokens from logs and `verification.json`. A check that cann
    - `ESCALATE` — evidence lives outside every file the reviewer could reach (team convention, verbal decision); needs the user's knowledge — present to the user.
    - `DECLINE` — Nit; record it without fixing.
    
-   For **code deliverables**, run at most **one** corrective round (resume the expert's subagent session with the exact failure output, or spawn one corrective subagent with the prior deliverable + delta brief). For **document deliverables**, the user may opt into an iterative fresh-eyes loop with convergence semantics:
+   For **code deliverables**, run at most **one** corrective round (resume the expert's subagent session with the exact failure output, or spawn one corrective subagent with the prior deliverable + delta brief). The delta brief must **change something that matters** — approach, inputs, or contract; re-running the same approach against the same failure is fixation, and escalation to the user beats a repeat (arXiv:2603.24768). For **document deliverables**, the user may opt into an iterative fresh-eyes loop with convergence semantics:
    - A **settled** finding (contested or recorded accepted risk) is never re-opened.
    - A **fixed** finding that reappears at the same scope means the fix failed — **re-open** it.
    - A **clean round** has no unsettled 🔴/🟡 findings and no `not run` reviewers.
@@ -274,5 +288,7 @@ Scrub any secrets or tokens from logs and `verification.json`. A check that cann
 | Expert writes outside owned globs | Revert unauthorized paths and issue 1 corrective round; review diff before merge. |
 | Companion skill/MCP unavailable | Detect at preflight, record fallback in charter (`security-compliance` or `reverse-engineer` runs bounded local review; local tickets replace `to-tickets`), and disclose in report. |
 | Assigned model fails at spawn | Immediately fall back to harness default model; record `requested → actual` in final report. |
+| Unbounded feedback path in the deliverable | Block at the binary gate; require a deterministic cap, budget, or timeout covering the repeated path itself — a model-controlled exit or an inner scope's cap does not count. |
+| Corrective round repeats the same approach | Fixation: the delta brief must change approach, inputs, or contract; otherwise escalate to the user instead of repeating. |
 | Fresh-eyes reviewer fails or returns no report | Retry once; if it fails again, record it `not run` — never as "zero findings" — and treat the round as not clean. |
 | Disputed contest on a finding | A contest stands only with evidence the reviewer could have read (file, symbol, charter row); without it, `ESCALATE` to the user or convert to `PROPOSE FIX`. |

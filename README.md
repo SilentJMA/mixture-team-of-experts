@@ -38,6 +38,14 @@ flowchart TB
   conversation) paraphrases document deliverables and stress-tests the rest —
   critique first, no glazing.
 
+- **Bounded, self-challenging loops.** Every iterative mechanism — ours and the code
+  experts write — carries a deterministic cap; continuation controlled by model output,
+  tool results, or external state is not a bound
+  ([arXiv:2607.01641](https://arxiv.org/abs/2607.01641)). And the composition itself is
+  challenged before anything spawns: alternatives are weighed at the charter gate, and
+  corrective rounds must change their approach — a repeat is fixation
+  ([arXiv:2603.24768](https://arxiv.org/abs/2603.24768)).
+
 ## Install
 
 ```bash
@@ -214,6 +222,8 @@ flags the gap.
 4. [mattpocock/skills — to-tickets](https://github.com/mattpocock/skills/blob/main/skills/engineering/to-tickets/SKILL.md) — tracer-bullet tickets, blocking edges, published to the configured tracker.
 5. *AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation* (Wu et al., [arXiv:2310.01905](https://arxiv.org/pdf/2310.01905)) — every agent carries its own `llm_config`; model choice is a per-agent property.
 6. [Google — Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) — the Elephant drafts with context, fresh-context Goldfish reviewers audit it, the user approves; source of the fresh-eyes review pass, the paraphrase-first comprehension test, the finding/resolution taxonomy, and the not-run accounting rule.
+7. *When Agents Do Not Stop: Uncovering Infinite Agentic Loops in LLM Agents* (Hou, Wang, Wang, Wang — [arXiv:2607.01641](https://arxiv.org/abs/2607.01641)) — an exit controlled by model output is not a bound; every agentic feedback path needs a deterministic cap covering the repeated path itself. Source of the bounded-iteration rule and the infinite-loop sweep.
+8. *Supervising Ralph Wiggum: Exploring a Metacognitive Co-Regulation Agentic AI Loop for Engineering Design* (Xu, Martelaro, McComb — [arXiv:2603.24768](https://arxiv.org/abs/2603.24768)) — design agents fixate on the first workable paradigm; a co-regulation reviewer that challenges the approach mitigates fixation without added cost. Source of the fixation guard and the co-regulating fresh-eyes reviewer.
 
 ## License
 
