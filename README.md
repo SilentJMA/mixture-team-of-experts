@@ -50,23 +50,62 @@ flowchart TB
 
 ## Install
 
+Requires Node.js with npm/npx — no other dependencies.
+
+### Recommended — install globally
+
 ```bash
-# project-level (editable files copied into your project)
-npx skills add https://github.com/SilentJMA/mixture-team-of-experts --skill mtoe
-
-# or user-level, available in every project
-npx skills add https://github.com/SilentJMA/mixture-team-of-experts --skill mtoe -g
-
-# target a specific agent non-interactively
-npx skills add https://github.com/SilentJMA/mixture-team-of-experts --skill mtoe -a claude-code
+npx skills add silentjma/mixture-team-of-experts@mtoe -g -y
 ```
 
-The CLI's canonical store is `.agents/skills/mtoe` (project) or
-`~/.agents/skills/mtoe` (global), wired into each agent's skill directory (e.g.
-`.claude/skills/`, `.opencode/skill/`). **Manual install:** copy `skills/mtoe/` into
-your agent's skill directory — e.g. `~/.agents/skills/mtoe` (global) or
-`<project>/.claude/skills/mtoe` (per-project). No dependencies beyond the markdown
-files; companions are optional and detected at preflight.
+This installs MTOE once and links it into the coding agents detected on your machine
+(Claude Code, OpenCode, Cursor, Codex, and others). Verify the installation:
+
+```bash
+npx skills list
+```
+
+You should see `mtoe`. Start a **new agent session**, then invoke:
+
+```text
+/mtoe <your request>
+```
+
+Or say *"put a team of experts on this"* — no slash command needed.
+
+### Install only in this project
+
+```bash
+npx skills add silentjma/mixture-team-of-experts@mtoe -y
+```
+
+Project installs live under `.agents/skills/mtoe` and are wired into the project's
+agent directories.
+
+### Choose agents explicitly
+
+```bash
+# OpenCode
+npx skills add silentjma/mixture-team-of-experts@mtoe -g -a opencode -y
+
+# Claude Code
+npx skills add silentjma/mixture-team-of-experts@mtoe -g -a claude-code -y
+
+# Every supported agent on this machine
+npx skills add silentjma/mixture-team-of-experts@mtoe -g -a '*' -y
+```
+
+### Update later
+
+```bash
+npx skills update mtoe -g -y
+```
+
+### Manual fallback
+
+Copy `skills/mtoe/` into your agent's skill directory — e.g. `~/.agents/skills/mtoe`
+(global) or `<project>/.claude/skills/mtoe` (per-project). The canonical global store
+is `~/.agents/skills/mtoe`; companions are optional and detected at preflight.
 
 **Editing after install:** installed files are plain markdown and meant to be hacked
 on — tune an archetype, delete experts, author new ones from `_TEMPLATE.md`. One
