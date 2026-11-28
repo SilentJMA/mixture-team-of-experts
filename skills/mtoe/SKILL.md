@@ -65,6 +65,7 @@ Extract from the request:
 - Check subagent support (parallel spawns, session resume, `model` parameter).
 - Check model discovery (whether the harness exposes a `models` lookup tool or CLI).
 - Check companions required by candidate experts: `to-tickets` skill, `security-audit` skill (for `security-compliance`), `rea` MCP server connection (for `reverse-engineer`).
+- Check ticket publication: GitHub remote configured and `gh` CLI authenticated (for default GitHub issue publishing); otherwise note the `to-tickets`/local fallback in the charter.
 
 **Completion criterion**: Goal, risk domains, constraint sweep, and capability preflight are complete, and zero repository files have been mutated.
 
@@ -112,10 +113,10 @@ Project root: <project-root>
 ## Alternatives weighed
 <for each major design decision: the chosen approach, the alternative(s) considered, and why the alternative lost — left empty only with a recorded reason>
 ## Ticket track
-| Ticket | Expert / role | Deliverable | Blocked by | Status | Verification manifest |
-|---|---|---|---|---|---|
-| 01 | orchestrator | Parent request — charter & integration | None | proposed | N/A |
-| 02 | backend-architect | OAuth token exchange | 01 | proposed | artifacts/backend-architect/verification.json |
+| Ticket | Expert / role | Deliverable | Blocked by | Issue | Status | Verification manifest |
+|---|---|---|---|---|---|---|
+| 01 | orchestrator | Parent request — charter & integration | None | — | proposed | N/A |
+| 02 | backend-architect | OAuth token exchange | 01 | #<nn> | proposed | artifacts/backend-architect/verification.json |
 
 ## Roster
 | Expert | Bounded context | Owns | Explicitly not | Deliverable → verification artifact | Ticket | Model |
@@ -151,7 +152,17 @@ wave 0: baseline + gates · wave 1: independent experts · wave 2+: dependents �
 
 **Hard gate**: Present the charter and ask the user to approve the **roster (including any newly proposed expert archetypes), boundaries, constraints, ticket track, and model assignments**. Wait for explicit approval before mutating any project code or spawning any subagent. If rejected, revise and re-present.
 
-**Ticket publication**: once approved, update `charter.md` to `Status: approved (<user>, <date>)`. If the `to-tickets` companion skill is installed and a tracker is configured, invoke `to-tickets` to publish the ticket track; otherwise maintain the local ticket files in `<project-root>/docs/teams/<YYYY-MM-DD>-<topic>/tickets/<NN>-<slug>.md`.
+**Ticket publication**: once approved, update `charter.md` to `Status: approved (<user>, <date>)`, then publish the tickets **to GitHub by default**, following the `to-tickets` conventions:
+
+- **Gate**: requires a GitHub remote (`git remote get-url origin`) and an authenticated `gh` CLI. Without them, fall back to the `to-tickets` companion for a configured tracker, and to local ticket files when neither exists — report which path was used.
+- **One issue per ticket**, published in dependency order (blockers first) so every blocking edge references a real issue number. Title: `<NN>: <title>`.
+- **Issue body** follows the to-tickets template: `## Parent` (parent issue title + reference), `## What to build` (the end-to-end behaviour, from the user's perspective — not a layer-by-layer list), `## Acceptance criteria` (checkboxes), `## Blocked by` (issue references, or "None (can start immediately)" — omit when set as native sub-issues).
+- **Apply the `ready-for-agent` triage label**; use the repo's native sub-issues/blocking relationship where available instead of the body section.
+- **No stale content**: avoid file paths and code snippets in issue bodies; inline a decision-rich snippet only when it encodes a decision better than prose.
+- **Record** each issue number in the charter's `Issue` column and keep the local `<NN>-<slug>.md` files as the offline mirror.
+- **Parent issue**: if the request came from an issue the user already owns, do not modify it; MTOE-created parent issues follow the same lifecycle as child tickets.
+
+**Ticket status on GitHub**: `proposed` (created with `ready-for-agent`) → `in-progress` (add the `in-progress` label at spawn) → `complete` (close the issue with a comment linking the verification manifest and the orchestrator re-run result) | `blocked` (add the `blocked` label plus a blocker comment). Keep the local mirror files in sync with every transition.
 
 ---
 
@@ -159,7 +170,7 @@ wave 0: baseline + gates · wave 1: independent experts · wave 2+: dependents �
 
 ### Wave 0 (orchestrator, immediately after charter approval)
 
-1. Mark parent ticket `01` `in-progress`.
+1. Mark parent ticket `01` `in-progress` (on GitHub: add the `in-progress` label to its issue and keep the local mirror in sync).
 2. Run the project's existing test/lint/typecheck suite and record the results in `<team-dir>/baseline.md`. Pre-existing failures are baseline facts, never blamed on experts.
 3. Install any `new` error-level constraint gates listed in the charter's Deterministic Constraints table.
 4. **Self-test every new gate**: seed a minimal violation, confirm the check exits non-zero, and revert the seed. If a gate cannot be made to fail on a violation, stop and escalate to the user for a fix or charter waiver.
@@ -270,7 +281,7 @@ Scrub any secrets or tokens from logs and `verification.json`. A check that cann
    - Mark the ticket `blocked`.
    - You (the orchestrator) may patch **only small, mechanical integration gaps** directly — flag them `orchestrator-authored` in the report and subject them to the same verification gates. Escalate larger gaps to the user.
 4. **Arbitrate boundary conflicts**: if two deliverables clash at an interface boundary, decide using the charter's integration rules and coherence matrix (or escalate to the user with both options and a recommendation).
-5. **Final merged verification**: run the full repository check suite and all Wave-0 constraint gates at merged `HEAD`. Mark accepted expert tickets and the parent/integration tickets `complete` — a `not run` fresh-eyes review keeps its tickets from `complete` until the user accepts the recorded disclosure (e.g. degraded mode) or a review completes.
+5. **Final merged verification**: run the full repository check suite and all Wave-0 constraint gates at merged `HEAD`. Mark accepted expert tickets and the parent/integration tickets `complete` (on GitHub: close each issue with a comment linking its verification manifest and re-run result) — a `not run` fresh-eyes review keeps its tickets from `complete` until the user accepts the recorded disclosure (e.g. degraded mode) or a review completes.
 6. **Traceability report**: present the final summary containing:
    - Deliverable → Expert → Ticket → Status → Model (`requested → actual` if substituted)
    - Verification manifest & log paths + orchestrator re-run results
@@ -305,6 +316,7 @@ To prevent runaway token consumption across multi-wave sessions:
 | Deliverable fails binary gate | Run at most 1 corrective round; if still failing, mark ticket `blocked` and escalate. |
 | Expert writes outside owned globs | Revert unauthorized paths and issue 1 corrective round; review diff before merge. |
 | Companion skill/MCP unavailable | Detect at preflight, record fallback in charter (`security-compliance` or `reverse-engineer` runs bounded local review; local tickets replace `to-tickets`), and disclose in report. |
+| GitHub publishing unavailable (no remote, no `gh` auth, API failure mid-publish) | Fall back to the `to-tickets` companion for a configured tracker, else local ticket files; report which tickets published where and finish the remaining ones locally. |
 | Assigned model fails at spawn | Immediately fall back to harness default model; record `requested → actual` in final report. |
 | Unbounded feedback path in the deliverable | Block at the binary gate; require a deterministic cap, budget, or timeout covering the repeated path itself — a model-controlled exit or an inner scope's cap does not count. |
 | Corrective round repeats the same approach | Fixation: the delta brief must change approach, inputs, or contract; otherwise escalate to the user instead of repeating. |

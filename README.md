@@ -227,10 +227,14 @@ Every run is logged, traced, and marked like a real team:
   → `complete` (binary gate passed) | `blocked` (factual blocker). Written against the
   to-tickets template (tracer-bullet slices, checkbox acceptance criteria, no stale
   file paths).
-- **Local vs real tracker** — local: one file per ticket under
-  `docs/teams/<YYYY-MM-DD>-<topic>/tickets/01-<topic>.md`; real: one issue per ticket
-  via the `to-tickets` companion, `ready-for-agent` triage label, native blocking
-  links where available.
+- **Posted to GitHub by default** — one issue per ticket, published in dependency
+  order (blockers first) so blocking edges reference real issue numbers;
+  `ready-for-agent` triage label; native sub-issues/blocking where the repo supports
+  them (to-tickets conventions). Status transitions run on the issues: `in-progress`
+  label at spawn, closed with a verification-manifest comment on `complete`,
+  `blocked` label otherwise. Local files under
+  `docs/teams/<YYYY-MM-DD>-<topic>/tickets/` mirror every ticket offline, and the
+  `to-tickets` companion covers other configured trackers.
 
 ## Companion skills
 
