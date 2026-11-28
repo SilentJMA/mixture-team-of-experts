@@ -3,6 +3,8 @@
 A coding-agent skill that turns a request into a **team of domain-specific experts**
 and orchestrates them — instead of handing everything to one general-purpose agent.
 
+[![skills.sh](https://skills.sh/b/silentjma/mixture-team-of-experts)](https://skills.sh/silentjma/mixture-team-of-experts)
+
 ```mermaid
 flowchart TB
     R["Your request"] --> O["Orchestrator — application layer<br/>triage · compose · charter · delegate · integrate"]
