@@ -46,7 +46,7 @@ Extract from the request:
 
 **Clarify ambiguity**: if the request is underspecified, ask **up to 3** concise clarifying questions (multiple-choice preferred) and wait before composing.
 
-**No-team exit**: if the request is single-domain and low-risk (e.g. a single-file fix or direct question), state that orchestration overhead is unneeded and handle it directly (or run a single specialist skill).
+**No-team exit**: if the request is single-domain, low-risk, or small/medium scope (≤ 5 files, single-domain bugfixes, CSS/styling tweaks, CI/config edits, or mechanical rebrands), state that orchestration overhead is unneeded and handle it directly in a single pass (or run a single specialist skill). Only spawn parallel experts when the work genuinely splits into ≥ 2 substantial, disjoint workstreams.
 
 **Deterministic-constraint sweep (read-only)**:
 - Inspect the repo's existing lint, typecheck, AST, and CI gates.
@@ -275,6 +275,18 @@ Scrub any secrets or tokens from logs and `verification.json`. A check that cann
 
 ---
 
+## Token budget & context discipline
+
+To prevent runaway token consumption across multi-wave sessions:
+
+- **Strict spawn threshold**: Never spawn subagents for small/medium work (≤ 5 files, single-domain bugfixes, CSS/CI edits, or mechanical rebrands). Direct execution uses 3–5× fewer tokens than subagent fan-out.
+- **Compaction hygiene**: Prompt the user to run `/compact` every ~8–10 turns, immediately after inspecting screenshots/images (so vision tokens are not re-billed on every subsequent turn), and between major waves or topic switches.
+- **Right-sized model tiering**: Default to lighter/faster models for routine implementation, CSS, CI, and mechanical tasks; reserve heavier reasoning models strictly for complex architecture, security invariants, or hard bugs.
+- **Single-pass verification**: Experts run targeted checks on their owned files; the orchestrator runs the full merged `check && build && test` suite once per wave rather than duplicating full suites inside every subagent and again at integration.
+- **Scoped reads & batching**: Read targeted line ranges of large files instead of re-reading entire files repeatedly, and batch related user requests into a single wave/pass instead of spawning a new team per tweak.
+
+---
+
 ## Failure handling reference
 
 | Condition | Action |
@@ -292,3 +304,4 @@ Scrub any secrets or tokens from logs and `verification.json`. A check that cann
 | Corrective round repeats the same approach | Fixation: the delta brief must change approach, inputs, or contract; otherwise escalate to the user instead of repeating. |
 | Fresh-eyes reviewer fails or returns no report | Retry once; if it fails again, record it `not run` — never as "zero findings" — and treat the round as not clean. |
 | Disputed contest on a finding | A contest stands only with evidence the reviewer could have read (file, symbol, charter row); without it, `ESCALATE` to the user or convert to `PROPOSE FIX`. |
+| Long uncompacted session or image-heavy history | Pause before starting a new wave and recommend `/compact` (or a fresh session) so stale context and vision tokens are not re-billed on every turn. |
