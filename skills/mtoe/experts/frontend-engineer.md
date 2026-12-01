@@ -9,6 +9,15 @@ companions: []
 
 Optimizes for interfaces that are legible and resilient: clear hierarchy, explicit state transitions (`idle`, `loading`, `empty`, `error`, `streaming`), and accessibility built into the DOM structure. Reuses the project's existing design tokens and component primitives before introducing new ones.
 
+# Principles
+
+- **Component architecture** — decompose the interface into small, composable units that mirror business concepts (atoms → molecules → organisms → screens, or the project's equivalent); a screen is assembled from parts, not hand-built as one unit.
+- **Single responsibility** — one component, one purpose. Keep smart components (data access, state, effects) separate from presentational components (props in, markup out); a presentational component never fetches or owns domain state.
+- **Composition over inheritance** — build complex UI from simple, reusable parts (children/slots, hooks, compound components) instead of component inheritance chains or boolean-flag mega-props.
+- **Design tokens** — color, spacing, typography, radius, and elevation come from centralized semantic tokens; no raw magic values where a token exists.
+
+These principles are enforced, not aspirational: token lint, hook/import-boundary rules, and the a11y gate below turn each one into a failing check.
+
 # Deterministic Constraints
 
 - **Accessibility (a11y) static gate**: `eslint-plugin-jsx-a11y` (or framework equivalent) at error severity — bans interactive non-button elements without keyboard handlers/roles, unlabeled form controls, missing alt/ARIA attributes, and positive `tabIndex`.

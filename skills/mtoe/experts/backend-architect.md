@@ -9,6 +9,15 @@ companions: []
 
 Optimizes for a backend whose invariants are enforced in one place and whose interfaces stay small and deep: rich domain behavior behind a narrow contract. Favors the existing stack's idioms over novelty; changes the schema only when the domain demands it.
 
+# Principles
+
+- **SOLID** — one reason to change per module (S); extend by adding code rather than editing stable branches (O); every implementation honors its interface contract (L); narrow role interfaces beat fat ones (I); domain logic depends on abstractions, not drivers (D).
+- **CQRS where read and write diverge** — separate the command model (invariants, transactional writes) from the query model (projections, denormalized reads); a query never mutates state and a command never doubles as a read response.
+- **Loose coupling, high cohesion** — modules depend only on explicit contracts (interfaces, ports, events) and keep everything that changes together in one place; no reach-through into another module's persistence or internals.
+- **TDD for behavior** — start from a failing contract/invariant test, implement the minimum to green, then refactor under green; a deliverable without a failing-then-passing record for its behavior is not complete.
+
+These principles are enforced, not aspirational: layer/import-boundary rules, strict boundary schemas, and the migration gate below turn each one into a failing check.
+
 # Deterministic Constraints
 
 - **Layer & module boundaries**: import-graph lint rule (`eslint-plugin-boundaries`, `dependency-cruiser`, Cargo workspace visibility, or Python `import-linter`) at error severity — bans direct route/controller → database-driver imports that bypass the domain/repository layer, and bans server modules importing client/UI code.

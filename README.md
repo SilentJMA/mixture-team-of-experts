@@ -40,6 +40,12 @@ flowchart TB
   conversation) paraphrases document deliverables and stress-tests the rest —
   critique first, no glazing.
 
+- **Self-explaining code, not commentary.** Experts write intention-revealing code —
+  descriptive names, small functions, explicit types, behavior tests. No narration
+  comments, section banners, commented-out code, docstrings repeating signatures, or
+  reviewer-facing notes; only tool directives, license headers, and one-line references
+  for genuinely non-obvious external constraints.
+
 - **Bounded, self-challenging loops.** Every iterative mechanism — ours and the code
   experts write — carries a deterministic cap; continuation controlled by model output,
   tool results, or external state is not a bound
@@ -173,6 +179,12 @@ domain constraints and verification artifacts — or let the orchestrator propos
 author a new archetype on the fly when your request touches a new domain (confirmed
 with you at the charter gate). Tune or delete experts by editing the files — nothing
 regenerates or overwrites your edits.
+
+Every archetype carries **domain principles** that are enforced, not aspirational.
+`frontend-engineer` pairs component architecture, smart/presentational responsibility,
+composition over inheritance, and design tokens with token, hook, and import-boundary
+lint gates. `backend-architect` pairs SOLID, CQRS where reads and writes diverge, loose
+coupling/high cohesion, and TDD with layer-boundary, strict-schema, and migration gates.
 
 ## Per-expert models
 
