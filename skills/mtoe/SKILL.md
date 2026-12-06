@@ -67,6 +67,7 @@ short context matches long-context accuracy at a fraction of the cost.
    - The current working directory, when it is an existing project (contains source files or a manifest like `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`) and is not the home directory (`$HOME`).
    - **No project present** — create a kebab-case directory named from the request topic (e.g. `./python-tetris-neo-colors/`) in the working directory and use it as `<project-root>`.
 3. **Write containment**: write every MTOE file — `<project-root>/docs/teams/<YYYY-MM-DD>-<topic>/`, tickets, verification artifacts, and expert deliverables — strictly inside `<project-root>`. State the resolved `<project-root>` (and whether you created it) when presenting the charter.
+4. **Sub-skill offer (first run per project, once)**: check whether the companion sub-skills `mtoe-factory`, `mtoe-review`, and `mtoe-explore` are installed. If any are absent, offer them — one question, each skill selectable individually, including "none" — explaining in one line each what opting in adds. Record every choice (installed / declined, per skill) in `<project-root>/.mtoe/config.md` and do not ask again while that record exists; re-offer only if the user requests an action that needs a declined skill. Installing or removing is a plain skill install/remove the harness performs — never fetch skill files from a URL yourself. An installed `mtoe-factory` never triggers automatically: factory mode starts only on explicit invocation.
 
 ---
 

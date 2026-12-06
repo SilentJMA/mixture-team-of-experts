@@ -89,6 +89,27 @@ You should see `mtoe`. Start a **new agent session**, then invoke:
 
 Or say *"put a team of experts on this"* — no slash command needed.
 
+**On first use, MTOE offers its factory sub-skills.** It checks for
+`mtoe-factory`, `mtoe-review`, and `mtoe-explore` and asks once, per skill, whether
+to opt in — so you can trigger the software factory or stay workshop-only, and
+change your mind at any time. Choices are recorded in `<project>/.mtoe/config.md`
+and re-offered only when you request something a declined skill provides. You can
+decide at install time instead:
+
+```bash
+# Everything: the orchestrator plus all three factory sub-skills
+npx skills add silentjma/mixture-team-of-experts@mtoe -g -y
+npx skills add silentjma/mixture-team-of-experts@mtoe-factory -g -y
+npx skills add silentjma/mixture-team-of-experts@mtoe-review  -g -y
+npx skills add silentjma/mixture-team-of-experts@mtoe-explore -g -y
+
+# Workshop only: just the first command — no factory behavior is ever loaded
+```
+
+Opt out later by removing the skill's directory from your agent's skill directory,
+or opt in later by running its `npx skills add` line — MTOE reads the installed set
+at every run.
+
 ### Install only in this project
 
 ```bash
@@ -117,6 +138,12 @@ npx skills add silentjma/mixture-team-of-experts@mtoe -g -a '*' -y
 npx skills update mtoe -g -y
 ```
 
+Updates work per skill, so your opt-in set is preserved: update each installed
+sub-skill the same way (`npx skills update mtoe-factory -g -y`, and so on). After an
+update, MTOE re-checks which sub-skills are installed and honors your recorded
+choices in `.mtoe/config.md` — it will not re-ask unless a skill you declined is
+now needed.
+
 ### Manual fallback
 
 Copy `skills/mtoe/` into your agent's skill directory — e.g. `~/.agents/skills/mtoe`
@@ -133,7 +160,9 @@ edits** — fork the repo or skip updates for customized installs.
 
 MTOE is a workshop by default — one request, a team, a human in every gate. Three
 companion sub-skills turn it into a **software factory** when — and only when — you
-invoke them. Installing `mtoe` alone never triggers factory behavior.
+invoke them. Installing `mtoe` alone never triggers factory behavior; MTOE itself
+offers the sub-skills once on first use (per-skill opt-in, recorded in
+`.mtoe/config.md`) — see Install.
 
 | Skill | Runs unattended? | What it does |
 |---|---|---|
