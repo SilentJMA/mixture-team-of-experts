@@ -120,13 +120,47 @@ npx skills update mtoe -g -y
 ### Manual fallback
 
 Copy `skills/mtoe/` into your agent's skill directory — e.g. `~/.agents/skills/mtoe`
-(global) or `<project>/.claude/skills/mtoe` (per-project). The canonical global store
+(global) or `<project>/.claude/skills/mtoe` (per-project). The factory sub-skills
+install the same way from their `skills/<name>/` directories. The canonical global store
 is `~/.agents/skills/mtoe`; companions are optional and detected at preflight.
 
 **Editing after install:** installed files are plain markdown and meant to be hacked
 on — tune an archetype, delete experts, author new ones from `_TEMPLATE.md`. One
 honest caveat: `npx skills update` re-installs from source and **will overwrite local
 edits** — fork the repo or skip updates for customized installs.
+
+## Factory sub-skills (opt-in)
+
+MTOE is a workshop by default — one request, a team, a human in every gate. Three
+companion sub-skills turn it into a **software factory** when — and only when — you
+invoke them. Installing `mtoe` alone never triggers factory behavior.
+
+| Skill | Runs unattended? | What it does |
+|---|---|---|
+| [`mtoe-factory`](skills/mtoe-factory/SKILL.md) | yes, per trigger | chains tasks over the ticket tracker: explore → implement (a full MTOE run per ticket) → cold review → capped rework → draft PR for human merge; plus requirements breakdown with a WIP cap, failed-run tickets, ratchet and retro tasks |
+| [`mtoe-review`](skills/mtoe-review/SKILL.md) | no | cold automated review of a PR or diff — re-executes the checks, runs held-out scenarios the author never saw, reviews the diff-as-decision; the factory's automated-review brake, usable standalone |
+| [`mtoe-explore`](skills/mtoe-explore/SKILL.md) | no | triages a ticket against the codebase — dedupes, restates claims, verifies by reproduction, sorts (easy call / needs a human / not a bug); read-only except ticket comments |
+
+**Triggering the factory or not:**
+
+```bash
+npx skills add silentjma/mixture-team-of-experts@mtoe-factory -g -y
+npx skills add silentjma/mixture-team-of-experts@mtoe-review  -g -y
+npx skills add silentjma/mixture-team-of-experts@mtoe-explore -g -y
+```
+
+Without them, `/mtoe` behaves exactly as before. With them:
+
+- `/mtoe-explore` triages a ticket on demand; `/mtoe-review` cold-reviews any PR or
+  diff on demand.
+- `/mtoe-factory` starts factory mode: it consumes tracker events
+  (`ready-for-agent` tickets, PRs from implement runs, a requirements scan) and
+  keeps humans at the re-entry points — plan checklist on the ticket before any
+  code, human review required before every merge (no auto-merge without branch
+  protection), rework capped at 3 cycles, fixes never chaining, `factory-stop`
+  labels halting a ticket.
+- Removing the sub-skill directories returns you to workshop mode; nothing in
+  `mtoe` depends on them.
 
 ## Use
 
