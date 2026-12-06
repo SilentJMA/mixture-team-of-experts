@@ -51,6 +51,14 @@ instead of relying on memory.
 When a comment feels necessary, first rename, split, or extract until the code explains
 itself. Applies to every file an expert writes, tests and configs included.
 
+**Frequent compaction, durable state** (arXiv:2611.05306): the run's truth lives on
+disk — charter, tickets, artifacts, verification manifests — and the conversation is
+disposable. Keep contexts short: compact aggressively at deterministic boundaries
+(charter approval, after each wave's artifacts land, before each fresh-eyes round),
+and recover state from files after any compaction, never from memory. Later tokens
+cost up to 7× more than early ones; a subagent doing one bounded action in a fresh
+short context matches long-context accuracy at a fraction of the cost.
+
 ## Setup: expert library and project root
 
 1. **Expert library (`experts/`)**: resolve `experts/` **relative to this `SKILL.md` file's directory** — never against the working directory. Ignore `_TEMPLATE.md` when loading the roster.
@@ -107,6 +115,7 @@ Extract from the request:
    - **Deliverables → Verification** — each output artifact paired with its machine-checkable verification command.
    - **Depends on** — upstream expert artifacts consumed.
    - **Ticket** — ticket number (`02`, `03`, …) in dependency order (`01` is the parent request ticket; integration gets the final ticket blocked by all expert tickets).
+   - **The diff is the decision** — cut boundaries so each deliverable's diff contains decisions, not plumbing. A planned deliverable that mostly wires other deliverables together is a decomposition defect: re-cut the boundaries (framework-demo).
 7. **Resolve per-expert models** in precedence order:
    1. **User preference** — model the user requested for this expert.
    2. **Archetype default** — `model:` frontmatter in the expert's `.md` file, kept as-is.
@@ -114,6 +123,7 @@ Extract from the request:
       - *Smallest/free tier*: docs, test scaffolding, runbooks, mechanical migrations, feature-archaeology notes.
       - *Mid tier*: standard implementation against defined contracts and schemas.
       - *Strongest available tier*: architecture & invariants (`backend-architect`), cross-domain coherence (`product-strategist`), complex security/AI trade-offs.
+      Constrain each task so the smallest credible model can pass it — bounded contexts remove plumbing choices, so implementation defaults small while the charter and the fresh-eyes review run on stronger tiers (framework-demo).
    4. **`inherited`** — when no model-listing facility exists and none of the above apply, resolve to `inherited` (spawns on the harness default).
 
 **Completion criterion**: Every risk domain is covered by an expert with disjoint write ownership per wave, a resolved model, a dependency-ordered ticket track, and at least one weighed alternative per major design decision.
@@ -193,7 +203,7 @@ wave 0: baseline + gates · wave 1: independent experts · wave 2+: dependents �
 1. Mark parent ticket `01` `in-progress` (on GitHub: add the `in-progress` label to its issue and keep the local mirror in sync).
 2. Run the project's existing test/lint/typecheck suite and record the results in `<team-dir>/baseline.md`. Pre-existing failures are baseline facts, never blamed on experts.
 3. Install any `new` error-level constraint gates listed in the charter's Deterministic Constraints table.
-4. **Self-test every new gate**: seed a minimal violation, confirm the check exits non-zero, and revert the seed. If a gate cannot be made to fail on a violation, stop and escalate to the user for a fix or charter waiver.
+4. **Self-test every new gate**: seed a minimal violation, confirm the check exits non-zero, and revert the seed. Gate failure messages must **name the violated rule and the repair** — a bare exit code is a gate defect (framework-demo). If a gate cannot be made to fail on a violation, stop and escalate to the user for a fix or charter waiver.
 
 ### Waves 1..N (expert subagent dispatch)
 
@@ -279,7 +289,7 @@ Scrub any secrets or tokens from logs and `verification.json`. A check that cann
 
 1. **Binary acceptance gate (per deliverable)**: evaluate each expert's output against five mandatory conditions:
    - Deliverable shape matches the charter specification and interface contracts.
-   - `artifacts/<expert>/verification.json` is present, valid JSON, and reports `status: "complete"` with `exit_code: 0` on all assigned checks.
+   - `artifacts/<expert>/verification.json` is present, valid JSON, and reports `status: "complete"` with `exit_code: 0` on all assigned checks — a model's own claim of success is never proof; only executed checks count.
    - **Orchestrator re-run**: re-execute every check marked `Orchestrator re-runs? = yes` in the charter (at least one deterministic check per deliverable) and confirm it reproduces `exit_code: 0`. (If a check is flaky, allow at most one re-run; if still inconsistent, mark failed.)
    - Zero unwaived deterministic constraint violations and zero justification comments/workarounds (`@ts-ignore`, `eslint-disable`, etc.).
    - `git diff` confirms all modified files fall strictly inside the expert's charter write ownership globs.
@@ -287,6 +297,7 @@ Scrub any secrets or tokens from logs and `verification.json`. A check that cann
    - **Paraphrase first** (document deliverables): write *What this deliverable does* and *How it works, per the artifacts* (2–5 sentences each) before listing findings; a wrong paraphrase is itself a finding — a list of defined terms does not find a deliverable whose parts do not connect.
    - Flag unstated assumptions, comprehension gaps (undefined project-specific terms, hand-waved mechanics), and interface or boundary misfits against the charter.
    - Stress-test by default: critique first, no glazing, no apologies, strongest counter-argument required; agreement must be earned.
+   - **Read the diff as the decision**: a deliverable whose diff is mostly wiring or plumbing, or a state machine/flow shipped without a headless test driving it, is a decomposition defect — flag it (framework-demo).
    - **Co-regulate the run** (metacognitive check): audit the run's own trajectory too — a corrective round repeating the same approach against the same failure, or a composition converging on the first workable paradigm without weighed alternatives, is **fixation**: flag it (arXiv:2603.24768).
    - Rate each finding 🔴 Blocker / 🟡 Major / 🟢 Nit with a stable round-scoped id (`fresheyes-<round>-<n>`) and exact scope (file:line or charter row).
    - A fresh-eyes review is a prose-layer instrument (trust-pyramid layer 3): it never substitutes for runtime proof. If no subagent facility exists, record the review `not run` — a same-context skim is not a fresh-eyes review.
@@ -322,7 +333,7 @@ Scrub any secrets or tokens from logs and `verification.json`. A check that cann
 To prevent runaway token consumption across multi-wave sessions:
 
 - **Strict spawn threshold**: Never spawn subagents for small/medium work (≤ 5 files, single-domain bugfixes, CSS/CI edits, or mechanical rebrands). Direct execution uses 3–5× fewer tokens than subagent fan-out.
-- **Compaction hygiene**: Prompt the user to run `/compact` every ~8–10 turns, immediately after inspecting screenshots/images (so vision tokens are not re-billed on every subsequent turn), and between major waves or topic switches.
+- **Frequent compaction, disk-first state** (arXiv:2611.05306): the run's state lives on disk (charter, tickets, artifacts, verification manifests), so the conversation is disposable. Compact at deterministic boundaries — after charter approval, after each wave's artifacts land, before each fresh-eyes round, and immediately after screenshots/images — recovering state from files, never from memory. Frontier models lose little to no accuracy at short contexts, while later tokens cost several times more than early ones; if the harness lacks a compaction command, checkpoint the run state to disk and keep each subagent's context a fresh single-action slice.
 - **Right-sized model tiering**: Default to lighter/faster models for routine implementation, CSS, CI, and mechanical tasks; reserve heavier reasoning models strictly for complex architecture, security invariants, or hard bugs.
 - **Single-pass verification**: Experts run targeted checks on their owned files; the orchestrator runs the full merged `check && build && test` suite once per wave rather than duplicating full suites inside every subagent and again at integration.
 - **Scoped reads & batching**: Read targeted line ranges of large files instead of re-reading entire files repeatedly, and batch related user requests into a single wave/pass instead of spawning a new team per tweak.

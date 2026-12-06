@@ -54,6 +54,17 @@ flowchart TB
   corrective rounds must change their approach — a repeat is fixation
   ([arXiv:2603.24768](https://arxiv.org/abs/2603.24768)).
 
+- **Short contexts, durable state.** The run's truth lives on disk (charter, tickets,
+  artifacts, verification manifests) and the conversation is disposable: compaction
+  happens at deterministic wave boundaries and state is recovered from files, never
+  from memory ([*You don't need long context*, arXiv:2611.05306](https://arxiv.org/abs/2611.05306)).
+
+- **The diff is the decision.** Deliverables are cut so the diff shows decisions, not
+  plumbing; gate failures name the violated rule and the repair; a flow ships only with
+  a headless test driving it; and tasks are constrained so the smallest credible model
+  can implement them while stronger models charter and review
+  ([fernandocamargo/framework-demo](https://github.com/fernandocamargo/framework-demo)).
+
 ## Install
 
 Requires Node.js with npm/npx — no other dependencies.
@@ -209,6 +220,11 @@ the model that fits its bounded context — not the frontier by default.
 | Standard implementation against already-defined contracts | mid tier (e.g. 9B–38B, cheap hosted) |
 | Architecture & invariants, cross-domain coherence review, ambiguous trade-offs | strongest available |
 
+Implementation defaults small on purpose: bounded contexts remove plumbing choices,
+so tasks are constrained until the smallest credible model can pass them, while the
+charter and the fresh-eyes review run on stronger tiers
+([fernandocamargo/framework-demo](https://github.com/fernandocamargo/framework-demo)).
+
 Recommendations come only from the models your harness actually lists — never
 fabricated. Without a model-listing facility, right-sizing is skipped (archetype
 defaults / `inherited` stand) and the gap is noted in the charter.
@@ -285,6 +301,8 @@ flags the gap.
 6. [Google — Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) — the Elephant drafts with context, fresh-context Goldfish reviewers audit it, the user approves; source of the fresh-eyes review pass, the paraphrase-first comprehension test, the finding/resolution taxonomy, and the not-run accounting rule.
 7. *When Agents Do Not Stop: Uncovering Infinite Agentic Loops in LLM Agents* (Hou, Wang, Wang, Wang — [arXiv:2607.01641](https://arxiv.org/abs/2607.01641)) — an exit controlled by model output is not a bound; every agentic feedback path needs a deterministic cap covering the repeated path itself. Source of the bounded-iteration rule and the infinite-loop sweep.
 8. *Supervising Ralph Wiggum: Exploring a Metacognitive Co-Regulation Agentic AI Loop for Engineering Design* (Xu, Martelaro, McComb — [arXiv:2603.24768](https://arxiv.org/abs/2603.24768)) — design agents fixate on the first workable paradigm; a co-regulation reviewer that challenges the approach mitigates fixation without added cost. Source of the fixation guard and the co-regulating fresh-eyes reviewer.
+9. *You don't need long context* (Belcak et al. — [arXiv:2611.05306](https://arxiv.org/abs/2611.05306)) — later tokens cost up to 7× more; frequent compaction sacrifices little to no accuracy, and one action per fresh context survives long-horizon tasks. Source of the frequent-compaction, disk-first-state rule.
+10. [fernandocamargo/framework-demo](https://github.com/fernandocamargo/framework-demo) — the folder is the contract: each file declares one concern, the diff is the decision, convention checks name the rule and the repair, and constrained contexts let the smallest credible model implement while larger models specify and review. Source of the diff-is-the-decomposition test, the gate-message requirement, the headless-flow-test rule, and the model-tiering note.
 
 ## License
 

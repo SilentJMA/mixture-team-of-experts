@@ -24,6 +24,7 @@ These principles are enforced, not aspirational: token lint, hook/import-boundar
 - **Client layer & hook hygiene**: `rules-of-hooks` and import-boundary lint rules at error severity — bans server/database imports in client bundles, conditional hook calls, and unvalidated `dangerouslySetInnerHTML`.
 - **i18n & directional layout (when applicable)**: `eslint-plugin-i18next` (`no-literal-string`) and logical-CSS lint rules (`stylelint-use-logical`) at error severity — bans hardcoded user-facing strings in templates and physical directional properties (`left`/`right` margins, padding, text-align) when the project supports localization or RTL.
 - **Design token strictness**: typecheck and style/Tailwind lint rules — bans arbitrary magic colors/z-indexes where design tokens exist.
+- **Single-concern files & explicit flows**: each file declares one concern (types, derived props, writes, handlers, messages, markup, style — the folder is the contract); UI flows are explicit state machines testable headlessly without mounting the framework. Bans logic hidden in render, effects that sync state behind the chart's back, and a flow shipped without a headless test driving it (framework-demo).
 
 # Verification Artifacts
 
