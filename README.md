@@ -57,13 +57,12 @@ flowchart TB
 - **Short contexts, durable state.** The run's truth lives on disk (charter, tickets,
   artifacts, verification manifests) and the conversation is disposable: compaction
   happens at deterministic wave boundaries and state is recovered from files, never
-  from memory ([*You don't need long context*, arXiv:2611.05306](https://arxiv.org/abs/2611.05306)).
+  from memory.
 
 - **The diff is the decision.** Deliverables are cut so the diff shows decisions, not
   plumbing; gate failures name the violated rule and the repair; a flow ships only with
   a headless test driving it; and tasks are constrained so the smallest credible model
-  can implement them while stronger models charter and review
-  ([fernandocamargo/framework-demo](https://github.com/fernandocamargo/framework-demo)).
+  can implement them while stronger models charter and review.
 
 ## Install
 
@@ -222,8 +221,7 @@ the model that fits its bounded context — not the frontier by default.
 
 Implementation defaults small on purpose: bounded contexts remove plumbing choices,
 so tasks are constrained until the smallest credible model can pass them, while the
-charter and the fresh-eyes review run on stronger tiers
-([fernandocamargo/framework-demo](https://github.com/fernandocamargo/framework-demo)).
+charter and the fresh-eyes review run on stronger tiers.
 
 Recommendations come only from the models your harness actually lists — never
 fabricated. Without a model-listing facility, right-sizing is skipped (archetype
@@ -264,6 +262,85 @@ Every run is logged, traced, and marked like a real team:
   `docs/teams/<YYYY-MM-DD>-<topic>/tickets/` mirror every ticket offline, and the
   `to-tickets` companion covers other configured trackers.
 
+## Run mechanics, with examples
+
+### Short contexts, durable state
+
+The run's state lives on disk, so the conversation is disposable and gets compacted
+often — late tokens in a long context cost several times more than early ones, while
+accuracy holds at short contexts. The orchestrator compacts at deterministic
+boundaries and recovers by re-reading files, never from memory:
+
+```text
+charter approved          → compact; state = charter.md + tickets/
+wave 1 artifacts landed   → compact; state = tickets/ + artifacts/*/verification.json
+wave 2 …
+fresh-eyes review round   → compact; reviewer spawns with charter + artifacts only
+final report              → traceability table rebuilt from the files
+```
+
+The same principle shapes the spawns: each expert subagent gets only its charter
+slice — a bounded context, its write globs, its interface contracts — typically a
+fraction of the full conversation, in a fresh context that dies when the wave ends.
+
+### The diff is the decision
+
+Deliverables are cut so a reviewer reads decisions, not plumbing. A good
+deliverable diff looks like this — four lines in the file that owns the flow:
+
+```diff
+ conflict: {
+   on: {
+-    close: { actions: close },
++    close: [
++      { guard: isDirty, target: "confirmingDiscard" },
++      { actions: close },
++    ],
+     keepMine: "overwriting",
+   },
+ }
+```
+
+The reviewer reads: *in a conflict, Close asks before it discards a changed draft* —
+and checks the sibling states to see whether the new guard is consistent with them.
+A bad deliverable looks like 300 added lines of query keys, loading flags, cache
+invalidation and effect wiring. That is a **decomposition defect**, not a big
+feature: the orchestrator re-cuts the boundaries so the wiring lives in the
+platform or framework, and the expert's diff goes back to decisions.
+
+### Gates name the rule and the repair
+
+Every error-level gate added in Wave 0 is self-tested by seeding a violation, and
+its failure message must say what was violated and how to fix it:
+
+```text
+render.tsx:3 — calls useNavigation() (hook). Components receive values by
+name: read routes.navigation from the layer's parameter instead.  [conv/no-hooks]
+```
+
+A gate that fails with a bare `exit 1` is a gate defect — escalate before Wave 1.
+
+### Only executed checks count
+
+An expert returns `status: "complete"`, but completion is not a claim — it is a
+manifest. `artifacts/<expert>/verification.json` lists every check with the exact
+command, its pass criterion, its `exit_code` and its raw log; the orchestrator
+re-runs the charter-designated checks itself before accepting anything. A step
+that did not execute is recorded `not run` and can never read as a pass — a model
+reporting success without a passing check is treated as failed.
+
+### Right-sized models in practice
+
+Because the bounded context removes plumbing choices, implementation defaults to
+the smallest model that can credibly pass the checks:
+
+| Ticket | Work | Model tier |
+|---|---|---|
+| 03 | test scaffolding for a documented schema | smallest/free |
+| 04 | UI flow as a state machine, driven by headless contract tests | mid |
+| 02 | API contracts and invariants | strong |
+| charter + fresh-eyes review | decomposition, acceptance criteria, adversarial read of every deliverable | strongest |
+
 ## Companion skills
 
 When installed, MTOE routes specialized work through them — only via the
@@ -301,8 +378,6 @@ flags the gap.
 6. [Google — Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) — the Elephant drafts with context, fresh-context Goldfish reviewers audit it, the user approves; source of the fresh-eyes review pass, the paraphrase-first comprehension test, the finding/resolution taxonomy, and the not-run accounting rule.
 7. *When Agents Do Not Stop: Uncovering Infinite Agentic Loops in LLM Agents* (Hou, Wang, Wang, Wang — [arXiv:2607.01641](https://arxiv.org/abs/2607.01641)) — an exit controlled by model output is not a bound; every agentic feedback path needs a deterministic cap covering the repeated path itself. Source of the bounded-iteration rule and the infinite-loop sweep.
 8. *Supervising Ralph Wiggum: Exploring a Metacognitive Co-Regulation Agentic AI Loop for Engineering Design* (Xu, Martelaro, McComb — [arXiv:2603.24768](https://arxiv.org/abs/2603.24768)) — design agents fixate on the first workable paradigm; a co-regulation reviewer that challenges the approach mitigates fixation without added cost. Source of the fixation guard and the co-regulating fresh-eyes reviewer.
-9. *You don't need long context* (Belcak et al. — [arXiv:2611.05306](https://arxiv.org/abs/2611.05306)) — later tokens cost up to 7× more; frequent compaction sacrifices little to no accuracy, and one action per fresh context survives long-horizon tasks. Source of the frequent-compaction, disk-first-state rule.
-10. [fernandocamargo/framework-demo](https://github.com/fernandocamargo/framework-demo) — the folder is the contract: each file declares one concern, the diff is the decision, convention checks name the rule and the repair, and constrained contexts let the smallest credible model implement while larger models specify and review. Source of the diff-is-the-decomposition test, the gate-message requirement, the headless-flow-test rule, and the model-tiering note.
 
 ## License
 
