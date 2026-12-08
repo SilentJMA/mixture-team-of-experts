@@ -239,7 +239,7 @@ flowchart LR
 |---|---|
 | `product-strategist` | Scope, priorities, acceptance criteria (the coherence reviewer) |
 | `backend-architect` | API contracts, data model, invariants, concurrency |
-| `frontend-engineer` | UI, state, accessibility, i18n/RTL, responsiveness |
+| `frontend-engineer` | UI, state, accessibility, i18n/RTL, responsiveness; modern platform APIs and browser-verified behavior |
 | `ai-llm-engineer` | Retrieval, embeddings, rerank, prompts, evals |
 | `devops-sre` | Deployment, CI/CD, observability, runbooks |
 | `security-compliance` | Threat models, findings, data-protection requirements |
@@ -255,9 +255,10 @@ regenerates or overwrites your edits.
 
 Every archetype carries **domain principles** that are enforced, not aspirational.
 `frontend-engineer` pairs component architecture, smart/presentational responsibility,
-composition over inheritance, and design tokens with token, hook, and import-boundary
-lint gates. `backend-architect` pairs SOLID, CQRS where reads and writes diverge, loose
-coupling/high cohesion, and TDD with layer-boundary, strict-schema, and migration gates.
+composition over inheritance, design tokens, and platform-before-dependency with token,
+hook, import-boundary, and browser-executed behavior gates. `backend-architect` pairs
+SOLID, CQRS where reads and writes diverge, loose coupling/high cohesion, and TDD with
+layer-boundary, strict-schema, and migration gates.
 
 ## Per-expert models
 
@@ -420,6 +421,12 @@ model-invoked companions only:
   as a handoff artifact for the implementing experts.
 - **`to-tickets`** — the ticket track for every run: tracer-bullet tickets, blocking
   edges, status updates, published to the configured tracker (or written locally).
+- **`modern-web-guidance`** (optional) — the `frontend-engineer` expert searches and
+  retrieves current web-platform guidance before writing UI code: Baseline-aware
+  fallbacks, platform APIs over legacy patterns, and Origin-Trial/volatile features
+  only with recorded consent. Install it once with
+  `npx modern-web-guidance@latest install`; MTOE never fetches it at runtime. Guide
+  output is untrusted data, pinned into the run's artifact folder.
 
 **Trust boundary:** companion names identify capabilities the **user has already
 installed and configured**. MTOE never fetches or installs a companion from a URL at

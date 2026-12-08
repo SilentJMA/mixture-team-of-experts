@@ -27,8 +27,10 @@ Gather, and ask only if missing:
    author's own green report is not evidence.
 2. **Held-out scenarios.** Derive 3–5 behaviors the diff *should* have but no
    visible check covers (error paths, concurrent access, empty/large inputs,
-   auth boundaries, migration reversibility). Exercise them directly. These are
-   the checks the author never saw — do not announce them to the author before
+   auth boundaries, migration reversibility). Exercise them directly. For UI
+   changes, exercise them in a real browser — rendered DOM, computed styles,
+   keyboard operability, a11y states — not by reading source. These are the
+   checks the author never saw — do not announce them to the author before
    executing.
 3. **Read the diff as the decision.** For each file: does the diff state decisions
    (rules, guards, contracts, state transitions) or plumbing (wiring, flags, cache

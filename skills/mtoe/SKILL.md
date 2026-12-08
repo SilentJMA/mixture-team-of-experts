@@ -93,7 +93,7 @@ Extract from the request:
 **Capability & companion preflight**:
 - Check subagent support (parallel spawns, session resume, `model` parameter).
 - Check model discovery (whether the harness exposes a `models` lookup tool or CLI).
-- Check companions required by candidate experts: `to-tickets` skill, `security-audit` skill (for `security-compliance`), `rea` MCP server connection (for `reverse-engineer`).
+- Check companions required by candidate experts: `to-tickets` skill, `security-audit` skill (for `security-compliance`), `rea` MCP server connection (for `reverse-engineer`), `modern-web-guidance` skill/CLI (optional, for `frontend-engineer`).
 - Check ticket publication: GitHub remote configured and `gh` CLI authenticated (for default GitHub issue publishing); otherwise note the `to-tickets`/local fallback in the charter.
 
 **Completion criterion**: Goal, risk domains, constraint sweep, and capability preflight are complete, and zero repository files have been mutated.
@@ -352,7 +352,7 @@ To prevent runaway token consumption across multi-wave sessions:
 | Wave-0 gate fails self-test | Stop before Wave 1; report factually and ask user to approve a fix or a recorded charter waiver. |
 | Deliverable fails binary gate | Run at most 1 corrective round; if still failing, mark ticket `blocked` and escalate. |
 | Expert writes outside owned globs | Revert unauthorized paths and issue 1 corrective round; review diff before merge. |
-| Companion skill/MCP unavailable | Detect at preflight, record fallback in charter (`security-compliance` or `reverse-engineer` runs bounded local review; local tickets replace `to-tickets`), and disclose in report. |
+| Companion skill/MCP unavailable | Detect at preflight, record fallback in charter (`security-compliance` or `reverse-engineer` runs bounded local review; local tickets replace `to-tickets`; `frontend-engineer` builds against platform defaults and states the gap), and disclose in report. |
 | GitHub publishing unavailable (no remote, no `gh` auth, API failure mid-publish) | Fall back to the `to-tickets` companion for a configured tracker, else local ticket files; report which tickets published where and finish the remaining ones locally. |
 | Assigned model fails at spawn | Immediately fall back to harness default model; record `requested → actual` in final report. |
 | Unbounded feedback path in the deliverable | Block at the binary gate; require a deterministic cap, budget, or timeout covering the repeated path itself — a model-controlled exit or an inner scope's cap does not count. |
