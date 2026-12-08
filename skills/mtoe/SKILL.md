@@ -68,6 +68,7 @@ short context matches long-context accuracy at a fraction of the cost.
    - **No project present** — create a kebab-case directory named from the request topic (e.g. `./python-tetris-neo-colors/`) in the working directory and use it as `<project-root>`.
 3. **Write containment**: write every MTOE file — `<project-root>/docs/teams/<YYYY-MM-DD>-<topic>/`, tickets, verification artifacts, and expert deliverables — strictly inside `<project-root>`. State the resolved `<project-root>` (and whether you created it) when presenting the charter.
 4. **Sub-skill offer (first run per project, once)**: check whether the companion sub-skills `mtoe-factory`, `mtoe-review`, and `mtoe-explore` are installed. If any are absent, offer them — one question, each skill selectable individually, including "none" — explaining in one line each what opting in adds. Record every choice (installed / declined, per skill) in `<project-root>/.mtoe/config.md` and do not ask again while that record exists; re-offer only if the user requests an action that needs a declined skill. Installing or removing is a plain skill install/remove the harness performs — never fetch skill files from a URL yourself. An installed `mtoe-factory` never triggers automatically: factory mode starts only on explicit invocation.
+5. **Optional-companion opt-in (per project, once per companion)**: when a selected expert declares an optional guidance companion (e.g. `modern-web-guidance` for `frontend-engineer`), the orchestrator — not the expert — asks the user whether to enable it for this project, records the answer beside the sub-skill choices in `<project-root>/.mtoe/config.md` (`modern-web-guidance: enabled` or `disabled`), and carries it into the charter's Environment & capabilities row. Enabled companions are invoked by the expert per its own workflow; declined ones are skipped without re-asking, and the expert records the gap in its verification report. This is a consent gate, not an install step: an unavailable companion is reported, never fetched.
 
 ---
 
@@ -172,7 +173,7 @@ Project root: <project-root>
 wave 0: baseline + gates · wave 1: independent experts · wave 2+: dependents · integrate: final verification
 
 ## Environment & capabilities
-<subagent mode: parallel | sequential | degraded; companions available + mode; tool commands>
+<subagent mode: parallel | sequential | degraded; companions available + enabled/declined + mode; tool commands>
 
 ## Integration & acceptance
 <merge order; conflict arbitration rules; binary acceptance gate; fresh-eyes review pass>

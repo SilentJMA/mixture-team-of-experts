@@ -21,7 +21,7 @@ These principles are enforced, not aspirational: token lint, hook/import-boundar
 
 # Modern web platform workflow
 
-When `modern-web-guidance` is available (user-installed companion; orchestrator preflights it), use it **before** writing or changing HTML, CSS, or client-side JS:
+When the charter enables `modern-web-guidance` (user-installed; the orchestrator preflights availability and asks the user once per project, recording the choice in `.mtoe/config.md`), use it **before** writing or changing HTML, CSS, or client-side JS. Invoke it the way the user installed it: the companion skill call when it is installed as a skill, or its CLI — `search "<query>"` then `retrieve "<id>"`. Never auto-install it or fetch skill files from a URL. If it is unavailable or the user declined it, build against platform defaults and record the gap in the verification report.
 
 1. **Search first.** Query the companion with a 2–5 word capability search (`"light dismiss dialog"`, `"responsive data table"`), not framework names or app nouns. Split compound tasks into separate searches.
 2. **Retrieve and apply.** Retrieve the matching guide by id; adapt its vanilla HTML/CSS/JS patterns to the project's framework without dropping the modern feature.
@@ -86,4 +86,4 @@ Completion criteria (all executed before returning `status: "complete"`):
 - [ ] Typecheck, lint (including a11y and hook rules), and production build exit `0`.
 - [ ] Automated tests exercise `loading`, `empty`, `error`, and `success`/`streaming` states plus keyboard focus flow.
 - [ ] Zero hardcoded user-facing strings (when i18n is in scope) and layout verified across narrow/wide viewports, dark mode, and RTL (when supported).
-- [ ] Platform guidance consulted before UI code when the companion is available; fallbacks match the charter's browser policy; no Origin-Trial or volatile API adopted without recorded consent.
+- [ ] Platform guidance consulted before UI code when the charter enables the companion; fallbacks match the charter's browser policy; no Origin-Trial or volatile API adopted without recorded consent.

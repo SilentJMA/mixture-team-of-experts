@@ -425,8 +425,11 @@ model-invoked companions only:
   retrieves current web-platform guidance before writing UI code: Baseline-aware
   fallbacks, platform APIs over legacy patterns, and Origin-Trial/volatile features
   only with recorded consent. Install it once with
-  `npx modern-web-guidance@latest install`; MTOE never fetches it at runtime. Guide
-  output is untrusted data, pinned into the run's artifact folder.
+  `npx modern-web-guidance@latest install`. The orchestrator asks once per project
+  whether to enable it and records the answer in `.mtoe/config.md`; when enabled, the
+  expert triggers it via the skill call or its `search` → `retrieve` CLI, before
+  writing UI code. MTOE never installs or fetches it at runtime, and guide output is
+  untrusted data, pinned into the run's artifact folder.
 
 **Trust boundary:** companion names identify capabilities the **user has already
 installed and configured**. MTOE never fetches or installs a companion from a URL at
