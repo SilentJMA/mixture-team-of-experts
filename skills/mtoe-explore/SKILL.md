@@ -5,8 +5,16 @@ description: "Triage a ticket or bug report against the codebase: verify its cla
 
 # MTOE Explore
 
-Turn an untriaged ticket into a triaged one. Read-only against the codebase;
-the only writes are ticket comments and labels.
+Turn an untriaged ticket into a triaged one. Read-only against the codebase **and**
+staging/external systems; the only writes are ticket comments and labels.
+
+**Read/output budget & staging safety**: use `grep -n` + ≤ 120-line slices,
+`git diff --stat`, and `jq` summaries — never dump whole files (`cat`,
+`sed -n '1,600p'`), and narrow any truncated command instead of re-running it.
+Reproduce defects against local or **mock endpoints / dry runs only** — never
+trigger mutating `wp`/SSH/API actions against staging (creating real orders,
+labels, syncs, or re-imports) without explicit charter approval. Respect
+`.mtoe/config.md` `disabled` companion blocks.
 
 ## Procedure
 
@@ -17,10 +25,13 @@ the only writes are ticket comments and labels.
    ("the export button produces a corrupted file when the sheet has merged cells").
    This is the paraphrase-first test: if the claims cannot be restated concretely,
    the ticket needs a human, and the finding says exactly what is ambiguous.
-3. **Verify against the codebase.** For each claim: locate the code path, read it,
-   and where feasible reproduce (run the failing input, the repro script, the
-   described scenario). Record per claim: confirmed / refuted / could-not-reproduce,
-   each with file:line evidence.
+3. **Verify against the codebase.** For each claim: locate the code path, read it
+   (bounded slices), and where feasible reproduce locally or via mock endpoints
+   (run the failing input, the repro script, the described scenario). Record per
+   claim: confirmed / refuted / could-not-reproduce, each with file:line evidence.
+   If the ticket reports a defect in work previously declared `complete`, mark it
+   as an **escape** so the implementer logs it, adds a regression test, and updates
+   the verification plan.
 4. **Sort.**
    - **Easy call** — claims confirmed, root cause identified, fix bounded to a
      change a single implementer ticket can carry: propose the fix approach and
