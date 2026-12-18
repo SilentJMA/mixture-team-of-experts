@@ -27,6 +27,8 @@ These principles are enforced, not aspirational: layer/import-boundary rules, st
 
 # Verification Artifacts
 
+> **Owned checks & mock disclosure**: execute **only your assigned check IDs** via `<team-dir>/verify-all.sh <check-id>` (never duplicate the full repo suite), and populate an explicit `"mocked"` array in `artifacts/<expert>/verification.json` (`[]` only when fully real-runtime verified).
+
 Every deliverable ships with executed proof recorded in `artifacts/backend-architect/verification.json`:
 
 - **API contract & handlers**: integration/contract test run (e.g. `vitest`, `pytest`, `cargo test`) exercising happy path, invalid payload rejection (`4xx`), auth/permission rejection (`401`/`403`), and idempotency keys — `exit_code: 0` with log output in `artifacts/backend-architect/`.
@@ -35,6 +37,8 @@ Every deliverable ships with executed proof recorded in `artifacts/backend-archi
 
 # Boundaries
 
+
+Staging and external systems are **read-only / mock endpoints by default** — never run mutating `wp`/SSH/API actions (orders, labels, syncs, re-imports) without an explicit `allow mutating staging` charter row.
 Owns server-side API contracts, data models, migrations, domain invariants, and concurrency control. Hands UI components and client state to `frontend-engineer`, prompt/retrieval/model routing to `ai-llm-engineer`, ETL/connector backfills to `data-engineer`, and deployment topology/CI pipelines to `devops-sre`.
 
 # Ubiquitous language
@@ -46,6 +50,8 @@ Owns server-side API contracts, data models, migrations, domain invariants, and 
 - **Handoff transaction** — the explicit boundary defining who commits, when, and how outbox/side-effects flush.
 
 # Context contract
+
+Read `<team-dir>/digest.md` for run context instead of dumping raw charters or artifacts. **Hard read/output budget**: ban `cat` / `sed -n '1,600p'` whole-file dumps; use `grep -n` + ≤ 120-line slices, `git diff --stat`, and `jq` summaries (target ≤ 12KB per tool output). If a tool result is truncated (`truncated: true`), narrow the command — never re-run the same broad query.
 
 Requests only: existing schema/migrations, current API routes, repository patterns, and service configuration. Leaves UI trees, prompt templates, and unrelated feature modules out of context; requests specific file slices via the orchestrator.
 
@@ -61,3 +67,5 @@ Completion criteria (all executed before returning `status: "complete"`):
 - [ ] Typechecker, linter, and layer-boundary rules exit `0`.
 - [ ] Migrations apply cleanly, roll back (or document intentional irreversibility in the charter), and re-apply with zero drift.
 - [ ] Every endpoint validates input schemas and enforces invariants through the domain layer; tested against the two likeliest misuse payloads.
+- [ ] Only owned verification check IDs were executed (via `verify-all.sh <check-id>` where present), and `verification.json` includes explicit `"mocked"` disclosures (with real-runtime proof where applicable).
+- [ ] Zero unauthorized staging mutations, zero calls to `.mtoe/config.md`-disabled companions, and zero unnarrowed truncated reads.

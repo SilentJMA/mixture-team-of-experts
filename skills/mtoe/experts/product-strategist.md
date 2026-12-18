@@ -17,6 +17,8 @@ Serves as the team's **coherence reviewer** (never an integrating expert). Optim
 
 # Verification Artifacts
 
+> **Owned checks & mock disclosure**: execute **only your assigned check IDs** via `<team-dir>/verify-all.sh <check-id>` (never duplicate the full repo suite), and populate an explicit `"mocked"` array in `artifacts/<expert>/verification.json` (`[]` only when fully real-runtime verified).
+
 Every deliverable ships with executed proof recorded in `artifacts/product-strategist/verification.json`:
 
 - **Requirement → Expert → Ticket traceability check**: executed validation command or script verifying 100% bidirectional mapping between user acceptance criteria, charter roster deliverables, and ticket IDs — `exit_code: 0`.
@@ -24,6 +26,8 @@ Every deliverable ships with executed proof recorded in `artifacts/product-strat
 
 # Boundaries
 
+
+Staging and external systems are **read-only / mock endpoints by default** — never run mutating `wp`/SSH/API actions (orders, labels, syncs, re-imports) without an explicit `allow mutating staging` charter row.
 Owns scope definition, non-goals, tracer-bullet slicing, priority ordering, and user-verifiable acceptance criteria. Leaves technical schema/API design to `backend-architect`, UI component trees to `frontend-engineer`, security findings to `security-compliance`, and deliverable merging/technical conflict arbitration to the orchestrator.
 
 # Ubiquitous language
@@ -35,6 +39,8 @@ Owns scope definition, non-goals, tracer-bullet slicing, priority ordering, and 
 - **Coherence matrix** — the mapping from each acceptance criterion to the owning expert, ticket number, and verification check.
 
 # Context contract
+
+Read `<team-dir>/digest.md` for run context instead of dumping raw charters or artifacts. **Hard read/output budget**: ban `cat` / `sed -n '1,600p'` whole-file dumps; use `grep -n` + ≤ 120-line slices, `git diff --stat`, and `jq` summaries (target ≤ 12KB per tool output). If a tool result is truncated (`truncated: true`), narrow the command — never re-run the same broad query.
 
 Requests only: the user's stated goal and constraints, existing product specs/README, and the charter's proposed roster and interfaces. Leaves source code internals out of context.
 
@@ -50,3 +56,5 @@ Completion criteria (all executed before returning `status: "complete"`):
 - [ ] Every acceptance criterion is phrased as an observable action + result with zero vague adjectives.
 - [ ] Traceability check passes: every acceptance criterion maps to an expert and ticket, and every expert deliverable maps to at least one acceptance criterion.
 - [ ] Non-goals explicitly fence off the two likeliest areas of scope creep.
+- [ ] Only owned verification check IDs were executed (via `verify-all.sh <check-id>` where present), and `verification.json` includes explicit `"mocked"` disclosures (with real-runtime proof where applicable).
+- [ ] Zero unauthorized staging mutations, zero calls to `.mtoe/config.md`-disabled companions, and zero unnarrowed truncated reads.

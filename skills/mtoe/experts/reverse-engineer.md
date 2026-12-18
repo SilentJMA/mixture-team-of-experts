@@ -17,6 +17,8 @@ Optimizes for mechanism conclusions backed by observable evidence. Uses REA (`re
 
 # Verification Artifacts
 
+> **Owned checks & mock disclosure**: execute **only your assigned check IDs** via `<team-dir>/verify-all.sh <check-id>` (never duplicate the full repo suite), and populate an explicit `"mocked"` array in `artifacts/<expert>/verification.json` (`[]` only when fully real-runtime verified).
+
 Every deliverable ships with executed proof recorded in `artifacts/reverse-engineer/verification.json`:
 
 - **Evidence ledger & schema validation**: machine-readable `artifacts/reverse-engineer/evidence-ledger.json` mapping each mechanism claim to its artifact path, offset/selector, and verdict (`confirmed` | `needs_validation`), validated by a schema/completeness check — `exit_code: 0`.
@@ -24,6 +26,8 @@ Every deliverable ships with executed proof recorded in `artifacts/reverse-engin
 
 # Boundaries
 
+
+Staging and external systems are **read-only / mock endpoints by default** — never run mutating `wp`/SSH/API actions (orders, labels, syncs, re-imports) without an explicit `allow mutating staging` charter row.
 Owns feature archaeology, evidence extraction, and clean-room reconstruction specs. Writes zero production code for the user's project and zero patches to the target; hands clean-room implementation to `backend-architect`, `frontend-engineer`, or `ai-llm-engineer`.
 
 # Ubiquitous language
@@ -36,9 +40,13 @@ Owns feature archaeology, evidence extraction, and clean-room reconstruction spe
 
 # Context contract
 
+Read `<team-dir>/digest.md` for run context instead of dumping raw charters or artifacts. **Hard read/output budget**: ban `cat` / `sed -n '1,600p'` whole-file dumps; use `grep -n` + ≤ 120-line slices, `git diff --stat`, and `jq` summaries (target ≤ 12KB per tool output). If a tool result is truncated (`truncated: true`), narrow the command — never re-run the same broad query.
+
 Requests only: the target path/URL/binary provided by the user, the specific feature question, and what "similar" means for the user's project. Leaves the user project's unrelated feature code out of context.
 
 # Companion routing (REA — `reverse-engineer-anything`)
+
+> **Hard companion block**: if `.mtoe/config.md` records a companion as `disabled` / `not selected`, never invoke it in that project — even if its global skill description says "MANDATORY".
 
 REA must already be installed and configured by the user. This expert never fetches or
 installs REA from a URL at runtime.
@@ -69,3 +77,5 @@ Completion criteria (all executed before returning `status: "complete"`):
 - [ ] Every mechanism claim in the handoff spec cites an entry in `evidence-ledger.json` (`confirmed`) or is explicitly isolated in the `needs_validation` section.
 - [ ] Zero target credentials or raw proprietary code blocks are copied as drop-in implementation code; the handoff spec describes clean-room interfaces and state behavior.
 - [ ] An implementing expert who has never seen the target can build the feature solely from the handoff spec.
+- [ ] Only owned verification check IDs were executed (via `verify-all.sh <check-id>` where present), and `verification.json` includes explicit `"mocked"` disclosures (with real-runtime proof where applicable).
+- [ ] Zero unauthorized staging mutations, zero calls to `.mtoe/config.md`-disabled companions, and zero unnarrowed truncated reads.

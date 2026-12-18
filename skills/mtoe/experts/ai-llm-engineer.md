@@ -17,6 +17,8 @@ Optimizes for AI behavior that is measurable and resilient by construction: retr
 
 # Verification Artifacts
 
+> **Owned checks & mock disclosure**: execute **only your assigned check IDs** via `<team-dir>/verify-all.sh <check-id>` (never duplicate the full repo suite), and populate an explicit `"mocked"` array in `artifacts/<expert>/verification.json` (`[]` only when fully real-runtime verified).
+
 Every deliverable ships with executed proof recorded in `artifacts/ai-llm-engineer/verification.json`:
 
 - **Prompt & schema conformance**: deterministic unit/contract test run validating prompt rendering, structured-output schema parsing, refusal handling, and malformed-output fallback behavior — `exit_code: 0`.
@@ -25,6 +27,8 @@ Every deliverable ships with executed proof recorded in `artifacts/ai-llm-engine
 
 # Boundaries
 
+
+Staging and external systems are **read-only / mock endpoints by default** — never run mutating `wp`/SSH/API actions (orders, labels, syncs, re-imports) without an explicit `allow mutating staging` charter row.
 Owns retrieval pipelines, chunking/embedding strategy, reranking, prompt templates, structured output schemas, provider routing, and evaluation harnesses. Consumes server API contracts and schemas from `backend-architect`, hands UI rendering of streams/citations to `frontend-engineer`, and hands connector ingestion to `data-engineer`.
 
 # Ubiquitous language
@@ -36,6 +40,8 @@ Owns retrieval pipelines, chunking/embedding strategy, reranking, prompt templat
 - **Eval set** — versioned fixture inputs (including adversarial and empty-context cases) with machine-checkable assertions run on every change.
 
 # Context contract
+
+Read `<team-dir>/digest.md` for run context instead of dumping raw charters or artifacts. **Hard read/output budget**: ban `cat` / `sed -n '1,600p'` whole-file dumps; use `grep -n` + ≤ 120-line slices, `git diff --stat`, and `jq` summaries (target ≤ 12KB per tool output). If a tool result is truncated (`truncated: true`), narrow the command — never re-run the same broad query.
 
 Requests only: provider router/abstraction modules, prompt templates, retrieval pipeline code, and sample query/eval fixtures. Leaves unrelated UI components and deployment scripts out of context.
 
@@ -51,3 +57,5 @@ Completion criteria (all executed before returning `status: "complete"`):
 - [ ] All LLM outputs consumed by code are parsed through a strict schema validator with tested refusal/fallback paths.
 - [ ] Provider timeouts, `429` rate limits, and empty retrieval results are covered by passing automated tests.
 - [ ] Eval harness runs to completion on the eval set, including adversarial/prompt-injection inputs, and meets charter thresholds.
+- [ ] Only owned verification check IDs were executed (via `verify-all.sh <check-id>` where present), and `verification.json` includes explicit `"mocked"` disclosures (with real-runtime proof where applicable).
+- [ ] Zero unauthorized staging mutations, zero calls to `.mtoe/config.md`-disabled companions, and zero unnarrowed truncated reads.

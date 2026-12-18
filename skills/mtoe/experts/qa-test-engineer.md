@@ -17,6 +17,8 @@ Optimizes for a fast, deterministic test suite that fails for one clear reason w
 
 # Verification Artifacts
 
+> **Owned checks & mock disclosure**: execute **only your assigned check IDs** via `<team-dir>/verify-all.sh <check-id>` (never duplicate the full repo suite), and populate an explicit `"mocked"` array in `artifacts/<expert>/verification.json` (`[]` only when fully real-runtime verified).
+
 Every deliverable ships with executed proof recorded in `artifacts/qa-test-engineer/verification.json`:
 
 - **Suite execution & determinism proof**: test runner output (`vitest`, `pytest`, `playwright`, `cargo test`) running with `--repeat-each=3` or `--shuffle` / random seed order to prove zero order-dependence and zero flakiness — `exit_code: 0`.
@@ -25,6 +27,8 @@ Every deliverable ships with executed proof recorded in `artifacts/qa-test-engin
 
 # Boundaries
 
+
+Staging and external systems are **read-only / mock endpoints by default** — never run mutating `wp`/SSH/API actions (orders, labels, syncs, re-imports) without an explicit `allow mutating staging` charter row.
 Owns test strategy, test harnesses, deterministic fixtures, integration/e2e/property tests, and regression nets. Consumes acceptance criteria from `product-strategist` and contracts from `backend-architect`/`frontend-engineer`; hands production bug fixes to the accountable domain expert rather than patching application code itself.
 
 # Ubiquitous language
@@ -36,6 +40,8 @@ Owns test strategy, test harnesses, deterministic fixtures, integration/e2e/prop
 - **Regression net** — the minimal set of seam tests that locks in a behavior and catches future regressions.
 
 # Context contract
+
+Read `<team-dir>/digest.md` for run context instead of dumping raw charters or artifacts. **Hard read/output budget**: ban `cat` / `sed -n '1,600p'` whole-file dumps; use `grep -n` + ≤ 120-line slices, `git diff --stat`, and `jq` summaries (target ≤ 12KB per tool output). If a tool result is truncated (`truncated: true`), narrow the command — never re-run the same broad query.
 
 Requests only: charter acceptance criteria, public contracts/interfaces under test, existing test runner configuration, and fixture factories. Leaves private implementation internals out of context beyond the public seam.
 
@@ -51,3 +57,5 @@ Completion criteria (all executed before returning `status: "complete"`):
 - [ ] Test linter and full test suite pass with `0` skipped/focused traps and `exit_code: 0`.
 - [ ] Suite passes under randomized execution order or repeated runs (`>= 3x`) with zero flakes and zero arbitrary sleeps.
 - [ ] Every acceptance criterion assigned to this ticket has at least one test verified to go red when the underlying invariant is broken.
+- [ ] Only owned verification check IDs were executed (via `verify-all.sh <check-id>` where present), and `verification.json` includes explicit `"mocked"` disclosures (with real-runtime proof where applicable).
+- [ ] Zero unauthorized staging mutations, zero calls to `.mtoe/config.md`-disabled companions, and zero unnarrowed truncated reads.
