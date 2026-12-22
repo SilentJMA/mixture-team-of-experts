@@ -166,6 +166,9 @@ human (rework: 3; fix: never chains).
   `.mtoe/config.md` `disabled` companion blocks (overriding global skill triggers)
   and MTOE's hard read/output budget (`digest.md`, `grep -n` + ≤ 120-line slices,
   `git diff --stat`, `jq` summaries; narrow any truncated tool result).
+- **Never commit or push `.mtoe/`**: `.mtoe/` is internal local state — ensure
+  `.mtoe/` is excluded in `.git/info/exclude` (or `.gitignore`) and never staged,
+  committed, or pushed in any factory branch or PR.
 
 ## Run brief and evidence
 
