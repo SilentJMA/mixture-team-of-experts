@@ -372,6 +372,28 @@ To prevent runaway token consumption and wasted churn across multi-wave sessions
 
 ---
 
+## Shell & command discipline (anti-loop)
+
+Applies to the orchestrator and every expert, in every harness:
+
+1. **No shell for inspection** — use the harness's file-read, glob and grep tools, not `cat`, `ls`, `find`, `head`, `tail` or `grep` in a shell.
+2. **Canonical checks only** — run verification solely through the charter's declared runner (`verify-all.sh <check-id>`, or `mtoe_run_checks` with the OpenCode plugin). Never invent ad-hoc test/build commands or guess flags.
+3. **Batch, don't dribble** — verify once after a logical edit or wave, not after every file touch.
+4. **2-strike circuit breaker** — if a command fails twice with the same error (or a missing binary/flag), stop. Diagnose from the output or escalate; never loop through speculative variants.
+5. **Bounded output** — read at most 20–40 relevant lines; never re-run a command just to re-read its output.
+6. **No destructive or network commands outside charter scope** — no `rm -rf`, force-push or `curl | sh` without explicit user approval.
+
+## Optional harness integration: OpenCode plugin
+
+When the MCP tools `mtoe_set_charter`, `mtoe_wait_for_approval`, `mtoe_log_wave`, `mtoe_run_checks` and `mtoe_factory_update` exist (`plugins/opencode/` in this repo), use them *in addition to* the charter file; they never replace the phases above:
+
+- **Phase 3**: after writing `charter.md`, call `mtoe_set_charter` (absolute `cwd`, disjoint `writeGlobs` per wave, allowlisted `checks`). You cannot approve; only the user's Approve button in the Charter tab does. Then call `mtoe_wait_for_approval` (waits ≤ 25s per call; repeat while the user reviews). When it returns `approved: true`, start Wave 0 immediately and do not ask the user to confirm again. Still record the approval in `charter.md`.
+- **Phase 4/5**: stream progress with `mtoe_log_wave` and run the cold verification re-run with `mtoe_run_checks` (approved charter only, allowlisted commands, timeout, fixed cwd, fails closed). The plugin reports and verifies; you dispatch the waves.
+- **Factory mode**: report real ticket outcomes with `mtoe_factory_update` (brake labels, dedupe and the rework cap are applied).
+- Without the plugin, present the charter in chat and follow the phases as written.
+
+---
+
 ## Failure handling reference
 
 | Condition | Action |

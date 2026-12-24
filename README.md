@@ -456,7 +456,6 @@ flags the gap.
 
 MIT.
 
-## OpenCode plugin and lite skill
+## OpenCode plugin
 
-- `plugins/opencode/`: optional OpenCode Desktop plugin with Charter, Waves and Factory tabs, plus MCP tools (`mtoe_set_charter`, `mtoe_wait_for_approval`, `mtoe_log_wave`, `mtoe_run_checks`, `mtoe_factory_update`). Approval is a UI button only; checks fail closed and run from an allowlist. Install by copying the folder to `~/Library/Application Support/rune-opencode/plugins/mtoe/`.
-- `skills/mtoe-opencode/SKILL.md`: a lighter, harness-agnostic protocol with strict shell discipline, written to drive that plugin. The full protocol stays in `skills/mtoe/`.
+`plugins/opencode/` is an optional OpenCode Desktop plugin with Charter, Waves and Factory tabs plus MCP tools (`mtoe_set_charter`, `mtoe_wait_for_approval`, `mtoe_log_wave`, `mtoe_run_checks`, `mtoe_factory_update`). Approval is a UI button only; checks fail closed and run from an allowlist. Install by copying the folder to `~/Library/Application Support/rune-opencode/plugins/mtoe/`. The `skills/mtoe` skill documents how to use it, plus the shell-discipline rules that apply in every harness.
