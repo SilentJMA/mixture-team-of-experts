@@ -456,10 +456,29 @@ flags the gap.
 
 MIT.
 
+## Install
+
+Run the installer yourself (MTOE and its agents never install anything at runtime):
+
+```bash
+git clone https://github.com/SilentJMA/mixture-team-of-experts.git && cd mixture-team-of-experts
+scripts/install.sh                          # skill + OpenCode plugin (default)
+scripts/install.sh --subskills              # also mtoe-explore / mtoe-factory / mtoe-review
+scripts/install.sh --companion spannercg    # install the spannercg CLI + register its MCP server
+scripts/install.sh --enable-spannercg       # turn spannercg on for all your projects
+scripts/install.sh --all --dry-run          # preview everything
+```
+
+Targets: skills go to `~/.config/opencode/skills/` (override with `SKILLS_DIR`), the plugin to `~/Library/Application Support/rune-opencode/plugins/mtoe/` on macOS (override with `PLUGIN_DIR`). Restart OpenCode afterwards.
+
 ## OpenCode plugin
 
-`plugins/opencode/` is an optional OpenCode Desktop plugin with Charter, Waves and Factory tabs plus MCP tools (`mtoe_set_charter`, `mtoe_wait_for_approval`, `mtoe_log_wave`, `mtoe_run_checks`, `mtoe_factory_update`). Approval is a UI button only; checks fail closed and run from an allowlist. Install by copying the folder to `~/Library/Application Support/rune-opencode/plugins/mtoe/`. The `skills/mtoe` skill documents how to use it, plus the shell-discipline rules that apply in every harness.
+`plugins/opencode/` is an optional OpenCode Desktop plugin with Charter, Waves and Factory tabs plus MCP tools (`mtoe_set_charter`, `mtoe_wait_for_approval`, `mtoe_log_wave`, `mtoe_run_checks`, `mtoe_factory_update`). Approval is a UI button only; checks fail closed and run from an allowlist. The `skills/mtoe` skill documents how to use it, plus the shell-discipline rules that apply in every harness.
 
-## Default companion: spannercg
+## Optional companion: spannercg
 
-[spannercg](https://github.com/cloudspannerecosystem/spannercg) is enabled by default in every MTOE run as a read-only code-graph companion (`spannercg_explore`, `spannercg_list_repos`). Install the MCP server and index your repo beforehand; MTOE never installs or indexes it. Opt out per project with `spannercg: disabled` in `.mtoe/config.md`.
+[spannercg](https://github.com/cloudspannerecosystem/spannercg) is a read-only code-graph companion (`spannercg_explore`, `spannercg_list_repos`) that replaces grep/read loops with one capped call. It is **off by default**.
+
+- Install and register it: `scripts/install.sh --companion spannercg` (needs Node.js 22.16+), then `gcloud auth application-default login` and `spannercg connect`.
+- Turn it on for every project: `scripts/install.sh --enable-spannercg` (writes `spannercg: enabled` to `~/.mtoe/config.md`).
+- Turn it on or off for one project: `spannercg: enabled` / `disabled` in `<project>/.mtoe/config.md`. A project `disabled` always wins. With no setting, MTOE asks once.
