@@ -2,7 +2,7 @@
 name: frontend-engineer
 description: "User interfaces: component architecture, client state machines, accessibility, responsiveness, internationalization/RTL. Triggers: UI, page, component, layout, form, responsive, dark mode, accessibility, a11y, RTL, localization, i18n, styling."
 delegates: false
-companions: [modern-web-guidance]   # optional, user-installed; orchestrator preflights
+companions: [modern-web-guidance, spannercg]   # optional, user-installed; orchestrator preflights
 ---
 
 # Role & life objective

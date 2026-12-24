@@ -459,3 +459,7 @@ MIT.
 ## OpenCode plugin
 
 `plugins/opencode/` is an optional OpenCode Desktop plugin with Charter, Waves and Factory tabs plus MCP tools (`mtoe_set_charter`, `mtoe_wait_for_approval`, `mtoe_log_wave`, `mtoe_run_checks`, `mtoe_factory_update`). Approval is a UI button only; checks fail closed and run from an allowlist. Install by copying the folder to `~/Library/Application Support/rune-opencode/plugins/mtoe/`. The `skills/mtoe` skill documents how to use it, plus the shell-discipline rules that apply in every harness.
+
+## Default companion: spannercg
+
+[spannercg](https://github.com/cloudspannerecosystem/spannercg) is enabled by default in every MTOE run as a read-only code-graph companion (`spannercg_explore`, `spannercg_list_repos`). Install the MCP server and index your repo beforehand; MTOE never installs or indexes it. Opt out per project with `spannercg: disabled` in `.mtoe/config.md`.

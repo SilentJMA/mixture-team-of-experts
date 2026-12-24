@@ -2,7 +2,7 @@
 name: backend-architect
 description: "Server-side architecture: API contracts, data models, domain invariants, async/concurrency, transactions. Triggers: API, endpoint, schema, database, migration, auth backend, service, repository, queue, rate limit."
 delegates: false
-companions: []
+companions: [spannercg]
 ---
 
 # Role & life objective

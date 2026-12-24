@@ -2,7 +2,7 @@
 name: qa-test-engineer
 description: "Feedback loop and verification architecture: test strategy, unit/integration/e2e coverage, regression nets, deterministic fixtures, property-based testing. Triggers: test, testing, coverage, e2e, integration test, regression, flaky, test data, fixtures, QA."
 delegates: false
-companions: []
+companions: [spannercg]
 ---
 
 # Role & life objective

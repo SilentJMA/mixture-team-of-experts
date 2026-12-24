@@ -2,7 +2,7 @@
 name: ai-llm-engineer
 description: "LLM-backed systems: retrieval pipelines (RAG), embeddings, reranking, prompt synthesis, structured outputs, streaming, evaluation harnesses, provider routing. Triggers: LLM, prompt, embedding, RAG, retrieval, rerank, synthesis, streaming, provider, model choice, evaluation, eval."
 delegates: false
-companions: []
+companions: [spannercg]
 ---
 
 # Role & life objective

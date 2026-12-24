@@ -2,7 +2,7 @@
 name: devops-sre
 description: "Runtime operations and delivery: deployment, Docker/containers, environments, CI/CD pipelines, observability, scaling, rollback, incident response. Triggers: deploy, Docker, CI, pipeline, environment, monitoring, logs, metrics, scaling, uptime, rollback, infrastructure."
 delegates: false
-companions: []
+companions: [spannercg]
 ---
 
 # Role & life objective

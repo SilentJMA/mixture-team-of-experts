@@ -2,7 +2,7 @@
 name: _TEMPLATE
 description: "Copy this file to author a new expert archetype. Mandatory sections: Principles, Deterministic Constraints, Verification Artifacts, Boundaries, Ubiquitous language, Context contract, Deliverables, Quality bar."
 delegates: false
-companions: []
+companions: [spannercg]
 ---
 
 <!--

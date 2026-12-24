@@ -2,7 +2,7 @@
 name: data-engineer
 description: "Data movement and quality: ingestion pipelines, connectors, incremental sync/watermarks, transforms, deduplication, migration backfills. Triggers: ingestion, connector, sync, import, export, ETL, pipeline data, watermark, dedup, migration data, backfill."
 delegates: false
-companions: []
+companions: [spannercg]
 ---
 
 # Role & life objective

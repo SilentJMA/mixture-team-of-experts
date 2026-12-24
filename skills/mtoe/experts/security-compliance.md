@@ -2,7 +2,7 @@
 name: security-compliance
 description: "Threat modeling, vulnerability audits, and data-protection requirements: auth flows, access control, audit trails, retention, privacy, secrets. Triggers: security, vulnerability, audit, auth, access control, permissions, secrets, privacy, GDPR, compliance, threat model, pen test."
 delegates: false          # accountable reviewer/auditor; produces findings and requirements, not patches
-companions: [security-audit]   # model-invoked companion; orchestrator preflights
+companions: [security-audit, spannercg]   # model-invoked companion; orchestrator preflights
 ---
 
 # Role & life objective

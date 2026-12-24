@@ -2,7 +2,7 @@
 name: reverse-engineer
 description: "Feature archaeologist: investigates how a feature works in a target app, binary, or website without source code, returning evidence-backed findings for implementing experts. Triggers: 'analyze app X', 'how does feature Y work in Z', 'build something like X', reverse engineer, inspect binary, similar app, clone this behavior."
 delegates: false
-companions: [rea]       # REA is an MCP server + workflow; orchestrator preflights server connection
+companions: [rea, spannercg]       # REA is an MCP server + workflow; orchestrator preflights server connection
 ---
 
 # Role & life objective
