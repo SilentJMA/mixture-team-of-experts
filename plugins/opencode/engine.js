@@ -11,6 +11,7 @@ const EMPTY_CHARTER = {
     approved: false,
     maxIterations: 3,
     cwd: "",
+    sessionId: "",
     experts: [],
     checks: [],
 };
@@ -214,7 +215,7 @@ function createEngine({ Store, Process, Toast, changed }) {
     const factoryStore = Store.Value("factory", EMPTY_FACTORY);
     const eventsStore = Store.Value("events", []);
 
-    const state = { error: null };
+    const state = { error: null, newSessionRequired: false, newSessionReason: "" };
 
     const getCharter = () => charterStore.Get() || EMPTY_CHARTER;
     const getFactory = () => factoryStore.Get() || EMPTY_FACTORY;
@@ -229,8 +230,9 @@ function createEngine({ Store, Process, Toast, changed }) {
         changed.Fire();
     }
 
-    // idle | needs-approval | approved | running | verified | failed
+    // idle | needs-approval | approved | running | verified | failed | new-session
     function getStatus() {
+        if (state.newSessionRequired) return "new-session";
         const c = getCharter();
         if (!c.id) return "idle";
         if (!c.approved) return "needs-approval";
@@ -269,7 +271,21 @@ function createEngine({ Store, Process, Toast, changed }) {
         pushEvent("charter:revoked", "Approval revoked. Orchestrator must stop and re-draft or wait for approval.");
     }
 
-    function setCharter(draft) {
+    function setCharter(draft, sessionId) {
+        const prev = getCharter();
+        const sid = sessionId || "";
+        const prevEvents = getEvents();
+        const prevCompleted = prevEvents.some((e) => e.type === "verify:passed");
+        const reusingSession = Boolean(sid && prev.sessionId && prev.sessionId === sid && prevCompleted && prev.title !== (draft.title || ""));
+        if (reusingSession) {
+            state.newSessionRequired = true;
+            state.newSessionReason = `Session already completed "${prev.title}". Start a fresh session or spawn an isolated run-orchestrator for "${draft.title || "next feature"}".`;
+            pushEvent("session:new-required", state.newSessionReason);
+            toast("MTOE: New session required for next feature", "error");
+        } else {
+            state.newSessionRequired = false;
+            state.newSessionReason = "";
+        }
         const next = {
             id: draft.id || `mtoe-${Date.now()}`,
             title: draft.title || "",
@@ -277,6 +293,7 @@ function createEngine({ Store, Process, Toast, changed }) {
             approved: false,
             maxIterations: Math.max(1, Number(draft.maxIterations) || 3),
             cwd: draft.cwd || "",
+            sessionId: sid,
             experts: Array.isArray(draft.experts) ? draft.experts : [],
             checks: Array.isArray(draft.checks) ? draft.checks : [],
         };
@@ -290,7 +307,12 @@ function createEngine({ Store, Process, Toast, changed }) {
         charterStore.Set(next);
         eventsStore.Set([]); // new charter = new run
         pushEvent("charter:drafted", `Drafted "${next.title}" (${next.experts.length} experts). Awaiting user approval.`);
-        return { ok: true, charter: next };
+        return {
+            ok: true,
+            charter: next,
+            newSessionRequired: state.newSessionRequired,
+            newSessionReason: state.newSessionReason || undefined,
+        };
     }
 
     // Lets the orchestrator block until the user approves, so nobody has to type "go".

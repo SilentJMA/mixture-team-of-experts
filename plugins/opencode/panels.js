@@ -13,11 +13,25 @@ function header(title, subtitle) {
 }
 
 function errorBanner(engine) {
-    if (!engine.state.error) return null;
-    return ui.col({ pad: 10, gap: 4, fill: "bg-surface-raised", radius: 6 }, [
-        ui.text("MTOE Gate / Validation Error", { size: 12, weight: "semibold", color: "text-critical" }),
-        ui.text(engine.state.error, { size: 12, color: "text-weak" }),
-    ]);
+    const items = [];
+    if (engine.state.newSessionRequired) {
+        items.push(
+            ui.col({ pad: 10, gap: 4, fill: "bg-surface-raised", radius: 6 }, [
+                ui.text("NEW SESSION REQUIRED", { size: 12, weight: "semibold", color: "text-warning" }),
+                ui.text(engine.state.newSessionReason || "Start a fresh session for this feature to avoid context bloat.", { size: 12, color: "text-weak" }),
+            ])
+        );
+    }
+    if (engine.state.error) {
+        items.push(
+            ui.col({ pad: 10, gap: 4, fill: "bg-surface-raised", radius: 6 }, [
+                ui.text("MTOE Gate / Validation Error", { size: 12, weight: "semibold", color: "text-critical" }),
+                ui.text(engine.state.error, { size: 12, color: "text-weak" }),
+            ])
+        );
+    }
+    if (items.length === 0) return null;
+    return items.length === 1 ? items[0] : ui.col({ gap: 8 }, items);
 }
 
 function renderCharter(view, engine) {

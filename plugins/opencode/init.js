@@ -127,6 +127,7 @@ module.exports = plugin.defineWindow((ctx) => {
                 running: "MTOE: Running",
                 verified: "MTOE: Verified",
                 failed: "MTOE: Verification Failed",
+                "new-session": "MTOE: New Session Required",
             };
             return {
                 label: labels[status],
@@ -180,10 +181,14 @@ module.exports = plugin.defineWindow((ctx) => {
             },
             required: ["title", "goal", "cwd", "experts", "checks"],
         },
-        call(args) {
-            const res = engine.setCharter(args);
+        call(args, context) {
+            const res = engine.setCharter(args, context && context.sessionId);
             Layout.OpenPanel(PANEL_CHARTER);
-            return res.ok ? { ...res, next: "Call mtoe_wait_for_approval, then run the waves automatically once approved." } : res;
+            if (!res.ok) return res;
+            if (res.newSessionRequired) {
+                return { ...res, next: "NEW SESSION REQUIRED: Spawn a fresh run-orchestrator subagent or stop and emit a handoff prompt for a new session." };
+            }
+            return { ...res, next: "Call mtoe_wait_for_approval, then run the waves automatically once approved." };
         },
     });
 
@@ -200,9 +205,17 @@ module.exports = plugin.defineWindow((ctx) => {
         name: "mtoe_get_charter",
         description: "Read the current MTOE Charter and check whether the user has approved it in the Charter tab.",
         inputSchema: { type: "object", properties: {} },
-        call() {
+        call(_args, context) {
             const c = engine.getCharter();
-            return { approved: Boolean(c.approved), charter: c };
+            const sid = context && context.sessionId;
+            const prevCompleted = engine.getEvents().some((e) => e.type === "verify:passed");
+            const newSessionRequired = Boolean(engine.state.newSessionRequired || (sid && c.sessionId === sid && prevCompleted));
+            return {
+                approved: Boolean(c.approved),
+                newSessionRequired,
+                newSessionReason: engine.state.newSessionReason || (newSessionRequired ? "Prior feature already verified in this session; start a fresh session or spawn a fresh run-orchestrator." : ""),
+                charter: c,
+            };
         },
     });
 
